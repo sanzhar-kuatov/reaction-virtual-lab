@@ -10,7 +10,7 @@ const SRC = join(__dirname, '../../src');
 const CYR = /[А-Яа-яӘәҒғҚқҢңӨөҰұҮүІіҺһЁё]/;
 
 function files(dir: string): string[] {
-  return readdirSync(dir).flatMap((f) => {
+  return readdirSync(dir).flatMap((f: string) => {
     const p = join(dir, f);
     if (statSync(p).isDirectory()) return p.endsWith('i18n') ? [] : files(p);
     return /\.tsx?$/.test(f) ? [p] : [];
