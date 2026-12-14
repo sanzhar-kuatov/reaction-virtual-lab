@@ -2,8 +2,8 @@
 
 The current version stores all data **locally in the browser (IndexedDB)**. This is the right choice for a festival demo, for a single classroom computer, and for students who send their results to the teacher as JSON files. It is **not** a multi-user system:
 
-- There are no accounts or passwords. Anyone using the same browser profile can open every profile and the teacher area.
-- The teacher PIN is stored as a simple hash in the same browser. It only hides the keys from students at a glance. It is not security.
+- There are no user accounts. Anyone using the same browser profile can open every student profile.
+- The teacher area has a local password (PBKDF2 hash, recovery code, lockout after wrong attempts). It keeps students out in the classroom, but it is not server-side security: the data is unencrypted in the browser, and someone with developer tools or who clears the site data can get around it.
 - Data from different devices is combined only by exporting and importing JSON files.
 
 If the school wants a shared class space (each student on their own device, the teacher sees results live), a backend is needed. The code is prepared for this: every read and write goes through the `DataStore` interface (`src/data/DataStore.ts`). The current implementation is `DexieStore`.

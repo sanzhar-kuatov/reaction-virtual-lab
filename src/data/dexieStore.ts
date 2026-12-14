@@ -141,6 +141,8 @@ export class DexieStore implements DataStore {
     if (s.activeStudentId && !(await this.db.students.get(s.activeStudentId))) await this.saveSettings({ activeStudentId: null });
   }
   async clearAll() {
+    // The teacher password survives «Барлығын жою», so the cleared device is not left open.
+    const { teacherAuth } = await this.getSettings();
     await Promise.all([
       this.db.students.clear(),
       this.db.attempts.clear(),
@@ -148,5 +150,6 @@ export class DexieStore implements DataStore {
       this.db.scenarios.clear(),
       this.db.settings.clear(),
     ]);
+    if (teacherAuth) await this.db.settings.put({ ...DEFAULT_SETTINGS, teacherAuth });
   }
 }

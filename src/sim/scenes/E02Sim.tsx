@@ -6,6 +6,7 @@ import { RecordButton, SimControls } from '../SimControls';
 import { SimChart, sample } from '../SimChart';
 import type { SimProps } from '../types';
 import { useSimClock } from '../useSimClock';
+import { tr } from '@/i18n';
 
 type Cond = 'closed' | 'open';
 
@@ -16,7 +17,7 @@ export function E02Scene({ open, t, mixed, big }: { open: boolean; t: number; mi
   const mass = e02Reading(mixed ? t : 0, open);
   const capsuleY = mixed ? Math.min(-20, -110 + t * 90) : -110;
   return (
-    <SceneSvg label={`${open ? 'Ашық' : 'Жабық'} колба таразының үстінде. Таразы ${mass.toFixed(2)} грамм көрсетіп тұр.`}>
+    <SceneSvg label={tr("{0} колба таразының үстінде. Таразы {1} грамм көрсетіп тұр.", open ? tr("Ашық") : tr("Жабық"), mass.toFixed(2))}>
       <Backdrop />
       <g transform="translate(320 0)">
         {/* Flask with vinegar; soda capsule hanging inside, dropped when mixing */}
@@ -29,7 +30,7 @@ export function E02Scene({ open, t, mixed, big }: { open: boolean; t: number; mi
             {!mixed && <path d="M0 -40 V -10" stroke="#5B4636" strokeWidth="1.5" />}
             <rect x="-11" y="-10" width="22" height="16" rx="5" fill="#FFFFFF" stroke="#9AA8B8" />
             <text y="2" textAnchor="middle" fontSize="7.5" fill="#4C6A96" fontWeight="700">
-              сода
+              {tr("сода")}
             </text>
           </g>
         ) : null}
@@ -40,9 +41,9 @@ export function E02Scene({ open, t, mixed, big }: { open: boolean; t: number; mi
               <path key={d} d={`M ${d * 40} 200 l ${d * 22} 0 m ${-d * 6} -6 l ${d * 6} 6 l ${-d * 6} 6`} stroke="#B45309" strokeWidth="2.2" fill="none" />
             ))}
             <text x="105" y="120" fontSize={big ? 15 : 12} fontWeight="700" fill="#B45309">
-              <tspan x="105">CO₂ колбаның</tspan>
-              <tspan x="105" dy="1.25em">ішінде қалады,</tspan>
-              <tspan x="105" dy="1.25em">қысым артады</tspan>
+              <tspan x="105">{tr("CO₂ колбаның")}</tspan>
+              <tspan x="105" dy="1.25em">{tr("ішінде қалады,")}</tspan>
+              <tspan x="105" dy="1.25em">{tr("қысым артады")}</tspan>
             </text>
           </g>
         )}
@@ -52,17 +53,17 @@ export function E02Scene({ open, t, mixed, big }: { open: boolean; t: number; mi
           ))}
         {mixed && open && (
           <text x="105" y="120" fontSize={big ? 15 : 12} fontWeight="700" fill="#475569">
-            <tspan x="105">CO₂ ауаға</tspan>
-            <tspan x="105" dy="1.25em">ұшып кетеді</tspan>
+            <tspan x="105">{tr("CO₂ ауаға")}</tspan>
+            <tspan x="105" dy="1.25em">{tr("ұшып кетеді")}</tspan>
           </text>
         )}
         <DigitalScale x={0} y={264} value={mass} width={240} />
       </g>
       <text x="20" y="30" fontSize={big ? 18 : 14} fontWeight="700" fill="#0B2545">
-        {open ? 'Ашық колба' : 'Жабық колба'}
+        {open ? tr("Ашық колба") : tr("Жабық колба")}
       </text>
       <text x="20" y="50" fontSize="11" fill="#64748B">
-        Ас содасы + сірке суы → көмірқышқыл газы (CO₂) бөлінеді
+        {tr("Ас содасы + сірке суы → көмірқышқыл газы (CO₂) бөлінеді")}
       </text>
     </SceneSvg>
   );
@@ -77,7 +78,7 @@ export function E02Sim({ measurements, record, logRun, presentation }: SimProps)
     speed: 3,
     onFinish: () => {
       setDone((d) => ({ ...d, [cond]: true }));
-      logRun(open ? 'Ашық колба' : 'Жабық колба');
+      logRun(open ? tr("Ашық колба") : tr("Жабық колба"));
     },
   });
   const mixed = clock.status !== 'idle';
@@ -87,7 +88,7 @@ export function E02Sim({ measurements, record, logRun, presentation }: SimProps)
   const series = (['closed', 'open'] as Cond[])
     .filter((c) => done[c] || (c === cond && mixed))
     .map((c) => ({
-      name: c === 'closed' ? 'Жабық колба' : 'Ашық колба',
+      name: c === 'closed' ? tr("Жабық колба") : tr("Ашық колба"),
       color: c === 'closed' ? '#2563EB' : '#B45309',
       points: sample((t) => e02Mass(t, c === 'open'), c === cond && !done[c] ? clock.t : E02.duration, 50),
     }));
@@ -96,12 +97,12 @@ export function E02Sim({ measurements, record, logRun, presentation }: SimProps)
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="text-sm font-semibold text-navy">Колбаның аузы:</span>
+        <span className="text-sm font-semibold text-navy">{tr("Колбаның аузы:")}</span>
         <Segmented
-          label="Колбаның аузы"
+          label={tr("Колбаның аузы")}
           options={[
-            { value: 'closed', label: 'Жабық (тығынмен)' },
-            { value: 'open', label: 'Ашық' },
+            { value: 'closed', label: tr("Жабық (тығынмен)") },
+            { value: 'open', label: tr("Ашық") },
           ]}
           value={cond}
           onChange={(v) => setCond(v as Cond)}
@@ -111,22 +112,22 @@ export function E02Sim({ measurements, record, logRun, presentation }: SimProps)
       <div className="overflow-hidden rounded-xl border border-line">
         <E02Scene open={open} t={clock.t} mixed={mixed} big={presentation} />
       </div>
-      <SimControls status={clock.status} t={clock.t} onPlay={clock.play} onPause={clock.pause} onReset={clock.reset} onFinish={clock.finish} playLabel="Араластыру" />
+      <SimControls status={clock.status} t={clock.t} onPlay={clock.play} onPause={clock.pause} onReset={clock.reset} onFinish={clock.finish} playLabel={tr("Араластыру")} />
       <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
-        <Readout label="Таразының көрсеткіші" value={reading.toFixed(2)} unit="г" big />
+        <Readout label={tr("Таразының көрсеткіші")} value={reading.toFixed(2)} unit={tr("г")} big />
         <div className="flex flex-col justify-center gap-1.5">
           <RecordButton onClick={() => record(`${prefix}_before`, e02Reading(0, open).toFixed(2))} disabled={mixed} done={!!measurements[`${prefix}_before`]}>
-            «Дейін» кестеге жазу
+            {tr("«Дейін» кестеге жазу")}
           </RecordButton>
           <RecordButton onClick={() => record(`${prefix}_after`, reading.toFixed(2))} disabled={clock.status !== 'finished'} done={!!measurements[`${prefix}_after`]}>
-            «Кейін» кестеге жазу
+            {tr("«Кейін» кестеге жазу")}
           </RecordButton>
         </div>
       </div>
       <p className="text-xs text-ink-mute">
-        Қадамдар: 1) колба түрін таңда; 2) реакцияға дейінгі массаны жаз; 3) «Араластыру»; 4) реакция біткен соң «кейін» массасын жаз; 5) екінші жағдайды да тексер.
+        {tr("Қадамдар: 1) колба түрін таңда; 2) реакцияға дейінгі массаны жаз; 3) «Араластыру»; 4) реакция біткен соң «кейін» массасын жаз; 5) екінші жағдайды да тексер.")}
       </p>
-      <SimChart series={series} xLabel="уақыт, с" yLabel="масса, г" xDomain={[0, E02.duration]} yDomain={[151.6, 152.6]} />
+      <SimChart series={series} xLabel={tr("уақыт, с")} yLabel={tr("масса, г")} xDomain={[0, E02.duration]} yDomain={[151.6, 152.6]} />
     </div>
   );
 }

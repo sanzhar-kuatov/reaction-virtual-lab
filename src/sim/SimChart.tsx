@@ -1,4 +1,5 @@
 import { CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { tr } from '@/i18n';
 
 export interface Series {
   name: string;
@@ -8,19 +9,20 @@ export interface Series {
 }
 
 /** Observation graph («Нәтиженің графигі»). Axis labels are required by the observation sheet. */
+/** Observation graph («Нәтиженің графигі»). Axis labels are required by the observation sheet. */
 export function SimChart({ series, xLabel, yLabel, yDomain, xDomain, refY, height = 200 }: { series: Series[]; xLabel: string; yLabel: string; yDomain?: [number | 'auto', number | 'auto']; xDomain?: [number, number]; refY?: { y: number; label: string }; height?: number }) {
   const visible = series.filter((s) => s.points.length > 1);
   return (
-    <figure className="rounded-xl border border-line bg-white p-3" aria-label={`График: көлденең — ${xLabel}, тік — ${yLabel}`}>
+    <figure className="rounded-xl border border-line bg-white p-3" aria-label={tr("График: көлденең — {0}, тік — {1}", xLabel, yLabel)}>
       <figcaption className="mb-1 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-mute">
         <span>
-          Ось бойынша: көлденең — <strong className="text-ink-soft">{xLabel}</strong>, тік — <strong className="text-ink-soft">{yLabel}</strong>
+          {tr("Ось бойынша: көлденең —")} <strong className="text-ink-soft">{xLabel}</strong>{tr(", тік —")} <strong className="text-ink-soft">{yLabel}</strong>
         </span>
-        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600">Модельдік деректер</span>
+        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600">{tr("Модельдік деректер")}</span>
       </figcaption>
       {visible.length === 0 ? (
         <div className="flex items-center justify-center text-sm text-ink-mute" style={{ height }}>
-          График тәжірибе жүргізілгенде пайда болады.
+          {tr("График тәжірибе жүргізілгенде пайда болады.")}
         </div>
       ) : (
         <div style={{ height }}>
@@ -43,6 +45,7 @@ export function SimChart({ series, xLabel, yLabel, yDomain, xDomain, refY, heigh
   );
 }
 
+/** Sample a function on [0, tEnd] for plotting. */
 /** Sample a function on [0, tEnd] for plotting. */
 export function sample(fn: (t: number) => number, tEnd: number, steps = 60): { x: number; y: number }[] {
   const out = [];

@@ -2,7 +2,7 @@
 
 > **Болжа → Бақыла → Салыстыр → Негізде.** Ойланбай көрілген тәжірибе — жай анимация. Болжаммен көрілген тәжірибе — зерттеу.
 
-An offline-capable web app for Grade 8 chemistry. The whole interface is in Kazakh. Every virtual experiment starts with the student's own prediction, reason and confidence. The model unlocks only after the prediction is locked. The student then compares the result with the locked prediction and justifies the conclusion with a chemical law.
+An offline-capable web app for Grade 8 chemistry. The interface is in Kazakh (default) and Russian (switch «ҚАЗ / РУС» in the header). Every virtual experiment starts with the student's own prediction, reason and confidence. The model unlocks only after the prediction is locked. The student then compares the result with the locked prediction and justifies the conclusion with a chemical law.
 
 Methodology and content: **Биболатова Салтанат Нуралиевна**, №228 Жалпы білім беретін мектеп, Алматы қаласы, Түрксіб ауданы. Prepared for «Педагогикалық идеялар фестивалі» («Шеберлік палитрасы»).
 
@@ -15,10 +15,12 @@ Methodology and content: **Биболатова Салтанат Нуралие�
   - **Болжам сенімділігі матрицасы**, using the rule from the source. Filters: experiment, class, period, prediction part, first or latest attempt. Clickable student lists, common confident-wrong answers and a note field.
   - 5-criterion rubric (0/1/2, max 10, three level labels). Completeness-only suggestions are marked «Ұсыныс».
   - Teacher key, three-period monitoring table, and CSV (Excel, UTF-8 BOM) and JSON export.
-  - Multi-file JSON import that merges results from several devices. An optional local PIN.
+  - Multi-file JSON import that merges results from several devices.
+  - **Password-protected.** Only the teacher can open the area (see «Teacher password» below).
 - **Demo mode** (`#/demo`): №2 for a projector. Hall tally, a mandatory presenter prediction, the closed flask, then the open flask, then comparison and the law of conservation of mass. Fullscreen, reset and arrow-key navigation.
 - **Менің сценарийім**: students design their own experiment and submit it. The teacher comments.
 - **Demonstration data**: a fictional class, clearly labelled everywhere, removable in one action. It is never mixed silently into real statistics.
+- **Two languages**: Kazakh and Russian. The choice is remembered on the device. Switching saves any unsaved work first, then reloads the page.
 - **PWA**: works offline after the first visit. Installable. Fonts are bundled (Inter with full Kazakh Cyrillic). No external requests and no analytics.
 
 ## Quick start
@@ -43,14 +45,16 @@ The first time you run e2e, install the browser: `npx playwright install chromiu
 
 ## Tests
 
-- `tests/unit/` (32 tests):
+- `tests/unit/` (42 tests):
   - engine invariants for every experiment (for example: closed flask Δm = 0; atoms conserved in №4 for all start counts; №9 pH < 7 up to extreme dilution; MnO₂ mass unchanged);
   - matrix rules;
   - rubric levels;
   - Start stays disabled until the prediction is complete, and no key text appears before the lock;
   - the locked prediction is refused by the store;
-  - JSON round trip, merge and validation, and CSV escaping.
-- `tests/e2e/` (25 tests):
+  - JSON round trip, merge and validation, and CSV escaping;
+  - teacher password hashing, recovery code and validation;
+  - i18n: every Kazakh string in `src/` goes through `tr()`, has a Russian translation with matching `{0}` placeholders, and no Russian entry is stale.
+- `tests/e2e/` (28 tests):
   - each of the 12 experiments completed through all four stages;
   - gating;
   - reload resumes the attempt;
@@ -65,12 +69,20 @@ The first time you run e2e, install the browser: `npx playwright install chromiu
   - axe accessibility scan (no serious or critical violations) on every page and every teacher tab;
   - Kazakh font check;
   - no horizontal scrolling at 375/768/1280 px;
-  - offline reload and work.
+  - offline reload and work;
+  - the teacher area cannot be opened without the password: setup validation, locking on exit, a new tab asks again, 5 wrong attempts lock it, the recovery code resets it;
+  - switching to Russian and back keeps an unfinished prediction.
 
 ## Data, privacy and limitations
 
 - **All data lives in this browser's IndexedDB**, separately for each site address. Clearing browser data deletes it. Make regular JSON backups (Мұғалім кабинеті → Деректер). The app shows the date of the last backup.
-- **This is not an authentication system.** Anyone using the same browser profile can see all profiles and the teacher area. The teacher PIN only hides keys from students at a glance. Use separate devices or browser profiles when that matters. For a real multi-user setup see [docs/BACKEND_OPTION.md](docs/BACKEND_OPTION.md).
+- **Teacher password.** The first time anyone opens Мұғалім кабинеті on a device, it asks to *set* a password. **The teacher should do this before students use the device**, otherwise a student could set it first. After that:
+  - the area opens only with the password (PBKDF2-SHA-256, 210 000 iterations, random salt; only the hash is stored);
+  - a one-time **recovery code** is shown once at setup. Write it down: it is the only way back in if the password is forgotten;
+  - 5 wrong attempts lock the form for 5 minutes;
+  - the session ends after 30 minutes of inactivity, when the tab is closed, or with «Режимнен шығу»;
+  - the password can be changed in Баптаулар (a new recovery code is issued). «Барлығын жою» keeps the password.
+- **Limits of the password.** It is device-level protection for a classroom, not a server login. The data itself sits unencrypted in this browser's IndexedDB. Someone with developer tools, or who clears the site's data (which also deletes all results), can get around it. Student profiles are not password-protected: anyone at the device can switch profile. For real accounts see [docs/BACKEND_OPTION.md](docs/BACKEND_OPTION.md).
 - Exported JSON and CSV files contain student names. Store them carefully.
 - Statistics (matrix, monitoring) are computed **only from records in this browser**. The app contains no real student results. The bundled demo class is fictional and labelled as such.
 - Simulations are teaching models, not laboratory instructions. See [docs/SIMULATION_ASSUMPTIONS.md](docs/SIMULATION_ASSUMPTIONS.md).
@@ -86,6 +98,7 @@ src/
   app/            layout, routing context, profile dialog
   components/     UI kit (ui.tsx), logo, lab equipment SVG (lab/equipment.tsx)
   content/        experiments, teacher keys, modules, methodology texts (rubric, matrix, rules)
+  i18n/           tr(), language switch, Russian dictionaries (ru/)
   data/           DataStore interface, Dexie (IndexedDB) implementation, demo seed
   features/       home, catalogue, workflow (lab), results, teacher, myScenario, about, demo
   lib/            workflow rules, diagnostics (matrix, monitoring), assessment, import/export, CSV
@@ -94,15 +107,24 @@ tests/unit, tests/e2e
 docs/           simulation assumptions, deployment, backend option
 ```
 
-## Proof-reading the Kazakh text
+## Languages and proof-reading
 
-The experiment questions, options, variables and teacher keys come from «Тәжірибе сценарийлері және болжам парағы» (sections 5 and 9). They live in `src/content/experiments.ts` and `src/content/keys.ts`. Methodology texts (stages, rubric, matrix, rules, self-check) are in `src/content/methodology.ts`. Interface labels are written inline in the components under `src/features/` and `src/components/`. They were not gathered into a single `i18n` file. The author should proof-read the interface copy before the festival.
+The experiment questions, options, variables and teacher keys come from «Тәжірибе сценарийлері және болжам парағы» (sections 5 and 9). They live in `src/content/experiments.ts` and `src/content/keys.ts`. Methodology texts (stages, rubric, matrix, rules, self-check) are in `src/content/methodology.ts`. Kazakh interface labels are written inline in the components, wrapped in `tr("…")`.
+
+**Russian** lives in `src/i18n/`:
+- `index.ts`: `tr()`, `trValue()`, language choice (localStorage key `reaction-lab.lang`), `LOCALE` for dates and numbers.
+- `ru/content.ts`: experiments, keys and methodology.
+- `ru/ui.ts`: interface labels.
+
+Each entry is keyed by a short hash of the Kazakh text, with the Kazakh original in a comment above it. If a Kazakh text is edited, `npm test` names the entry that needs a new translation. Russian uses option letters А/Б/В/Г where Kazakh uses А/Ә/Б/В. Data the student typed is never translated.
+
+The Russian translation was produced for this project, not by a professional translator. **A Russian-speaking chemistry teacher should proof-read `src/i18n/ru/` before it is used in class**, and the author should proof-read the Kazakh copy before the festival.
 
 ## Open decisions (defaults used)
 
 1. A multi-part prediction (№1, №6, №10, №12) counts as correct for the matrix only if **all** parts are correct. Single parts can be filtered separately.
 2. «Ғылыми түсіндірме» is shown to students after «Негізде». The teacher can switch it off in Баптаулар. The «targeted misconception» text and the full key remain teacher-only.
-3. The teacher PIN is optional and local (see limitations).
+3. The teacher area is password-protected on each device (see limitations). Student profiles have no password.
 
 ## Acknowledgements
 

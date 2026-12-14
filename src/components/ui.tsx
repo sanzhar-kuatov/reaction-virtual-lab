@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
 import { createContext, forwardRef, useCallback, useContext, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode, type TextareaHTMLAttributes, type InputHTMLAttributes } from 'react';
+import { tr } from '@/i18n';
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 export { cx };
@@ -49,7 +50,7 @@ export function Chip({ children, color = '#0B2545', soft, className }: { childre
 const LEVEL_COLORS = { A: ['#15803D', '#ECF8F0'], B: ['#B45309', '#FEF6E7'], C: ['#B91C1C', '#FDECEC'] } as const;
 export function LevelChip({ level }: { level: 'A' | 'B' | 'C' }) {
   const [c, s] = LEVEL_COLORS[level];
-  const label = { A: 'Жеңіл', B: 'Орташа', C: 'Күрделі' }[level];
+  const label = { A: tr("Жеңіл"), B: tr("Орташа"), C: tr("Күрделі") }[level];
   return (
     <Chip color={c} soft={s}>
       {level} · {label}
@@ -59,8 +60,8 @@ export function LevelChip({ level }: { level: 'A' | 'B' | 'C' }) {
 
 export function SimBadge({ className }: { className?: string }) {
   return (
-    <span title="Бұл — виртуалды модельдің иллюстрациялық мәндері, нақты зертхана өлшемі емес." className={cx('inline-flex items-center gap-1 rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600', className)}>
-      Модельдік деректер
+    <span title={tr("Бұл — виртуалды модельдің иллюстрациялық мәндері, нақты зертхана өлшемі емес.")} className={cx('inline-flex items-center gap-1 rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600', className)}>
+      {tr("Модельдік деректер")}
     </span>
   );
 }
@@ -145,7 +146,7 @@ export function Dialog({ open, onClose, title, children, footer, wide }: { open:
           <h2 id={titleId} className="text-lg font-bold">
             {title}
           </h2>
-          <button onClick={onClose} className="rounded-md p-1 text-ink-mute hover:bg-slate-100" aria-label="Жабу">
+          <button onClick={onClose} className="rounded-md p-1 text-ink-mute hover:bg-slate-100" aria-label={tr("Жабу")}>
             <X size={20} />
           </button>
         </div>
@@ -195,10 +196,10 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
           footer={
             <>
               <Button variant="secondary" onClick={() => close(false)}>
-                Бас тарту
+                {tr("Бас тарту")}
               </Button>
               <Button variant={confirm?.danger ? 'danger' : 'primary'} onClick={() => close(true)}>
-                {confirm?.confirmLabel ?? 'Растау'}
+                {confirm?.confirmLabel ?? tr("Растау")}
               </Button>
             </>
           }

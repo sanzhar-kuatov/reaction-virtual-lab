@@ -6,9 +6,10 @@ import { RecordButton, SimControls } from '../SimControls';
 import { SimChart, sample } from '../SimChart';
 import type { SimProps } from '../types';
 import { useSimClock } from '../useSimClock';
+import { tr } from '@/i18n';
 
 type Form = 'lump' | 'powder';
-const NAME: Record<Form, string> = { lump: 'Кесек', powder: 'Ұнтақ' };
+const NAME: Record<Form, string> = { lump: tr("Кесек"), powder: tr("Ұнтақ") };
 
 export function E06Sim({ measurements, record, logRun }: SimProps) {
   const [form, setForm] = useState<Form>('lump');
@@ -29,12 +30,12 @@ export function E06Sim({ measurements, record, logRun }: SimProps) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="text-sm font-semibold text-navy">Бордың пішіні:</span>
-        <Segmented label="Бордың пішіні" options={[{ value: 'lump', label: 'Кесек' }, { value: 'powder', label: 'Ұнтақ' }]} value={form} onChange={(x) => setForm(x as Form)} disabled={clock.status === 'running'} />
-        <span className="text-xs text-ink-mute">Масса бірдей · қышқыл артық · температура тұрақты</span>
+        <span className="text-sm font-semibold text-navy">{tr("Бордың пішіні:")}</span>
+        <Segmented label={tr("Бордың пішіні")} options={[{ value: 'lump', label: tr("Кесек") }, { value: 'powder', label: tr("Ұнтақ") }]} value={form} onChange={(x) => setForm(x as Form)} disabled={clock.status === 'running'} />
+        <span className="text-xs text-ink-mute">{tr("Масса бірдей · қышқыл артық · температура тұрақты")}</span>
       </div>
       <div className="overflow-hidden rounded-xl border border-line">
-        <SceneSvg label={`${NAME[form]} бор қышқылда. Газ ${v} мл.`}>
+        <SceneSvg label={tr("{0} бор қышқылда. Газ {1} мл.", NAME[form], v)}>
           <Backdrop />
           <Flask x={200} y={330} liquid={0.4} color="#EEF4F8" stopper>
             <Bubbles x={-45} y={150} w={90} h={115} intensity={intensity} seed={form === 'lump' ? 2 : 7} />
@@ -45,21 +46,21 @@ export function E06Sim({ measurements, record, logRun }: SimProps) {
             )}
           </Flask>
           <Tube d="M 200 180 V 120 H 330" />
-          <GasSyringe x={330} y={120} volume={v} max={60} length={260} label="Газ шприці (CO₂), мл" />
-          <text x="20" y="30" fontSize="14" fontWeight="700" fill="#0B2545">CaCO₃ + тұз қышқылы → көмірқышқыл газы</text>
+          <GasSyringe x={330} y={120} volume={v} max={60} length={260} label={tr("Газ шприці (CO₂), мл")} />
+          <text x="20" y="30" fontSize="14" fontWeight="700" fill="#0B2545">{tr("CaCO₃ + тұз қышқылы → көмірқышқыл газы")}</text>
         </SceneSvg>
       </div>
-      <SimControls status={clock.status} t={clock.t} onPlay={clock.play} onPause={clock.pause} onReset={clock.reset} onFinish={clock.finish} playLabel="Борды салу" speed={clock.speed} onSpeed={clock.setSpeed} />
+      <SimControls status={clock.status} t={clock.t} onPlay={clock.play} onPause={clock.pause} onReset={clock.reset} onFinish={clock.finish} playLabel={tr("Борды салу")} speed={clock.speed} onSpeed={clock.setSpeed} />
       <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
-        <Readout label="Газ көлемі" value={v.toFixed(1)} unit="мл" big />
+        <Readout label={tr("Газ көлемі")} value={v.toFixed(1)} unit={tr("мл")} big />
         <div className="flex flex-col justify-center gap-1.5">
           <RecordButton disabled={!at} done={!!measurements[fid]} onClick={() => record(fid, v.toFixed(1))}>
-            {at === 'end' ? '«Соңында» кестеге жазу' : at ? `${at} с көрсеткішін жазу` : 'Өлшеу нүктесін күт (30 с, 60 с, соңы)'}
+            {at === 'end' ? tr("«Соңында» кестеге жазу") : at ? tr("{0} с көрсеткішін жазу", at) : tr("Өлшеу нүктесін күт (30 с, 60 с, соңы)")}
           </RecordButton>
         </div>
       </div>
-      <p className="text-xs text-ink-mute">Модель 30 және 60 секундта тоқтайды. «Соңында» мәні — реакция толық аяқталғандағы көлем («Соңына дейін» батырмасы).</p>
-      <SimChart series={series} xLabel="уақыт, с" yLabel="газ көлемі, мл" xDomain={[0, 240]} yDomain={[0, 50]} />
+      <p className="text-xs text-ink-mute">{tr("Модель 30 және 60 секундта тоқтайды. «Соңында» мәні — реакция толық аяқталғандағы көлем («Соңына дейін» батырмасы).")}</p>
+      <SimChart series={series} xLabel={tr("уақыт, с")} yLabel={tr("газ көлемі, мл")} xDomain={[0, 240]} yDomain={[0, 50]} />
     </div>
   );
 }

@@ -4,8 +4,9 @@ import { confidenceLabel } from '@/content/methodology';
 import type { ExperimentDefinition, ObservationField } from '@/content/types';
 import type { Attempt, MeasurementValue } from '@/data/types';
 import { cx } from '@/components/ui';
+import { tr, trValue } from '@/i18n';
 
-export function MissingList({ items, title = 'Келесі кезеңге өту үшін:' }: { items: string[]; title?: string }) {
+export function MissingList({ items, title = tr("Келесі кезеңге өту үшін:") }: { items: string[]; title?: string }) {
   if (!items.length) return null;
   return (
     <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900" role="status" data-testid="missing-list">
@@ -41,12 +42,13 @@ export function optionText(def: ExperimentDefinition, answers: Record<string, st
 }
 
 /** The locked original prediction. */
+/** The locked original prediction. */
 export function PredictionSummary({ def, attempt, compact }: { def: ExperimentDefinition; attempt: Attempt; compact?: boolean }) {
   const p = attempt.prediction;
   return (
     <div className={cx('rounded-xl border-2 border-stage-predict/30 bg-[#F5F8FF]', compact ? 'p-3' : 'p-4')} data-testid="prediction-summary">
       <p className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-stage-predict">
-        <Lock size={13} /> Бастапқы болжамым (бекітілген)
+        <Lock size={13} /> {tr("Бастапқы болжамым (бекітілген)")}
       </p>
       <ul className="space-y-1">
         {optionText(def, p.answers).map((o, i) => (
@@ -57,17 +59,17 @@ export function PredictionSummary({ def, attempt, compact }: { def: ExperimentDe
         ))}
       </ul>
       <p className="mt-2 text-sm text-ink">
-        <span className="font-semibold">Өйткені: </span>
+        <span className="font-semibold">{tr("Өйткені:")} </span>
         {p.reasoning || '—'}
       </p>
       {p.ownWords && (
         <p className="mt-1 text-sm text-ink">
-          <span className="font-semibold">Өз сөзіммен: </span>
+          <span className="font-semibold">{tr("Өз сөзіммен:")} </span>
           {p.ownWords}
         </p>
       )}
       <p className="mt-1 text-sm">
-        <span className="font-semibold">Сенімділігім: </span>
+        <span className="font-semibold">{tr("Сенімділігім:")} </span>
         {p.confidence ? `${p.confidence} — ${confidenceLabel(p.confidence)}` : '—'}
       </p>
     </div>
@@ -112,7 +114,7 @@ export function ObservationTable({ def, values, onChange, readOnly }: { def: Exp
                             onClick={() => onChange?.(f.id, on ? arr.filter((x) => x !== o) : [...arr, o])}
                             className={cx('rounded-full border px-2.5 py-1 text-xs font-medium', on ? 'border-teal bg-teal-50 text-teal-700' : 'border-line text-ink-soft hover:border-navy-200')}
                           >
-                            {o}
+                            {trValue(o)}
                           </button>
                         );
                       })}
@@ -125,11 +127,11 @@ export function ObservationTable({ def, values, onChange, readOnly }: { def: Exp
                   <label htmlFor={id} className="mb-0.5 block text-xs font-semibold text-ink-soft">
                     {f.label}
                     {f.unit && <span className="font-normal text-ink-mute">, {f.unit}</span>}
-                    {f.optional && <span className="font-normal text-ink-mute"> (қосымша)</span>}
+                    {f.optional && <span className="font-normal text-ink-mute"> {tr("(қосымша)")}</span>}
                   </label>
                   {readOnly ? (
                     <p id={id} className="num min-h-[34px] rounded-md bg-slate-50 px-2 py-1.5 text-sm">
-                      {(Array.isArray(v) ? v.join(', ') : v) || '—'}
+                      {(Array.isArray(v) ? v.map((x) => trValue(x)).join(', ') : v) || '—'}
                     </p>
                   ) : f.kind === 'text' ? (
                     <textarea id={id} rows={2} className="input text-sm" value={(v as string) ?? ''} onChange={(e) => onChange?.(f.id, e.target.value)} />

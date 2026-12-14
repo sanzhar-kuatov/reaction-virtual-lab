@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { DataStore } from '@/data/DataStore';
 import type { Attempt, CustomScenario, StudentProfile, TeacherAssessment } from '@/data/types';
+import { tr } from '@/i18n';
 
 export const APP_ID = 'reaktsiyaga-deiin-oilan';
 export const SCHEMA_VERSION = 1;
@@ -115,23 +116,23 @@ export function parseImport(text: string): ParseResult {
   try {
     raw = JSON.parse(text);
   } catch {
-    return { ok: false, error: 'Файл JSON пішімінде емес немесе зақымдалған.' };
+    return { ok: false, error: tr("Файл JSON пішімінде емес немесе зақымдалған.") };
   }
   if (!raw || typeof raw !== 'object' || (raw as { app?: unknown }).app !== APP_ID) {
-    return { ok: false, error: 'Бұл файл «Реакцияға дейін ойлан» қолданбасының экспорты емес.' };
+    return { ok: false, error: tr("Бұл файл «Реакцияға дейін ойлан» қолданбасының экспорты емес.") };
   }
   const v = (raw as { schemaVersion?: unknown }).schemaVersion;
   if (typeof v !== 'number' || v > SCHEMA_VERSION) {
-    return { ok: false, error: 'Файл қолданбаның жаңарақ нұсқасында жасалған. Қолданбаны жаңартыңыз.' };
+    return { ok: false, error: tr("Файл қолданбаның жаңарақ нұсқасында жасалған. Қолданбаны жаңартыңыз.") };
   }
   const r = exportSchema.safeParse(raw);
   if (!r.success) {
     const first = r.error.issues[0];
-    return { ok: false, error: `Файлдың құрылымы дұрыс емес (${first.path.join('.') || 'түбір'}).` };
+    return { ok: false, error: tr("Файлдың құрылымы дұрыс емес ({0}).", first.path.join('.') || tr("түбір")) };
   }
   const studentIds = new Set(r.data.students.map((s) => s.id));
   const orphan = r.data.attempts.find((a) => !studentIds.has(a.studentId));
-  if (orphan) return { ok: false, error: 'Файлда оқушысы жоқ нәтиже бар — файл толық емес.' };
+  if (orphan) return { ok: false, error: tr("Файлда оқушысы жоқ нәтиже бар — файл толық емес.") };
   return { ok: true, data: r.data as ExportFile };
 }
 
@@ -145,6 +146,11 @@ export interface ImportSummary {
   scenarios: number;
 }
 
+/**
+ * Merge by id. Students with the same id are merged; a student with the same name and class
+ * (but different id, e.g. from another device) is also merged. Existing attempts are only
+ * replaced by a newer version (updatedAt); a locked prediction is never changed.
+ */
 /**
  * Merge by id. Students with the same id are merged; a student with the same name and class
  * (but different id, e.g. from another device) is also merged. Existing attempts are only
@@ -202,6 +208,7 @@ export async function applyImport(store: DataStore, data: ExportFile): Promise<I
   return sum;
 }
 
+/** RFC 4180 CSV with a UTF-8 BOM so Excel shows Kazakh letters correctly. */
 /** RFC 4180 CSV with a UTF-8 BOM so Excel shows Kazakh letters correctly. */
 export function toCsv(rows: (string | number | null | undefined)[][]): string {
   const esc = (v: string | number | null | undefined) => {

@@ -6,6 +6,7 @@ import type { Attempt } from '@/data/types';
 import { Button, cx, TextArea, useConfirm } from '@/components/ui';
 import { predictionMissing } from '@/lib/workflow';
 import { MissingList, PanelTitle, PredictionSummary } from './shared';
+import { tr } from '@/i18n';
 
 export function PredictPanel({ def, attempt, update, onLocked }: { def: ExperimentDefinition; attempt: Attempt; update: (fn: (a: Attempt) => Attempt, immediate?: boolean) => Promise<void>; onLocked: () => void }) {
   const s = stageById('predict');
@@ -18,9 +19,9 @@ export function PredictPanel({ def, attempt, update, onLocked }: { def: Experime
   if (locked) {
     return (
       <div>
-        <PanelTitle color={s.color} eyebrow="1-кезең · Болжа" title="Болжам бекітілді" />
+        <PanelTitle color={s.color} eyebrow={tr("1-кезең · Болжа")} title={tr("Болжам бекітілді")} />
         <PredictionSummary def={def} attempt={attempt} />
-        <p className="mt-3 text-sm text-ink-soft">Бекітілген болжам осы зерттеу барысында өзгертілмейді. Ол «Салыстыр» кезеңінде нәтижемен қатар көрсетіледі.</p>
+        <p className="mt-3 text-sm text-ink-soft">{tr("Бекітілген болжам осы зерттеу барысында өзгертілмейді. Ол «Салыстыр» кезеңінде нәтижемен қатар көрсетіледі.")}</p>
       </div>
     );
   }
@@ -30,9 +31,9 @@ export function PredictPanel({ def, attempt, update, onLocked }: { def: Experime
   const lock = async () => {
     if (missing.length) return;
     const ok = await confirm({
-      title: 'Болжамды бекітесің бе?',
-      text: 'Бекітілген болжамды бұл зерттеуде өзгертуге болмайды. Сосын виртуалды тәжірибе іске қосылады. Есіңде болсын: қате болжам — табыс!',
-      confirmLabel: 'Бекіту және бастау',
+      title: tr("Болжамды бекітесің бе?"),
+      text: tr("Бекітілген болжамды бұл зерттеуде өзгертуге болмайды. Сосын виртуалды тәжірибе іске қосылады. Есіңде болсын: қате болжам — табыс!"),
+      confirmLabel: tr("Бекіту және бастау"),
     });
     if (!ok) return;
     setBusy(true);
@@ -43,14 +44,14 @@ export function PredictPanel({ def, attempt, update, onLocked }: { def: Experime
 
   return (
     <div className="space-y-5">
-      <PanelTitle color={s.color} eyebrow="1-кезең · Болжа" title="Менің болжамым">
-        Модельді іске қоспас бұрын нәтижені болжа. Болжамның дұрыстығы бағаланбайды — оның негізділігі бағаланады.
+      <PanelTitle color={s.color} eyebrow={tr("1-кезең · Болжа")} title={tr("Менің болжамым")}>
+        {tr("Модельді іске қоспас бұрын нәтижені болжа. Болжамның дұрыстығы бағаланбайды — оның негізділігі бағаланады.")}
       </PanelTitle>
 
       {def.parts.map((part) => (
         <fieldset key={part.id}>
-          <legend className="label">{part.label ?? 'Болжам нұсқасын таңда'}</legend>
-          <div role="radiogroup" aria-label={part.label ?? 'Болжам нұсқалары'} className="grid gap-1.5">
+          <legend className="label">{part.label ?? tr("Болжам нұсқасын таңда")}</legend>
+          <div role="radiogroup" aria-label={part.label ?? tr("Болжам нұсқалары")} className="grid gap-1.5">
             {part.options.map((o) => {
               const on = p.answers[part.id] === o.id;
               return (
@@ -77,9 +78,9 @@ export function PredictPanel({ def, attempt, update, onLocked }: { def: Experime
       ))}
 
       <TextArea
-        label="Өйткені ..."
-        hint="«Менің болжамым ..., өйткені ...» — себебін білімге немесе тұрмыстағы тәжірибеңе сүйеніп жаз."
-        placeholder="Менің болжамым ..., өйткені ..."
+        label={tr("Өйткені ...")}
+        hint={tr("«Менің болжамым ..., өйткені ...» — себебін білімге немесе тұрмыстағы тәжірибеңе сүйеніп жаз.")}
+        placeholder={tr("Менің болжамым ..., өйткені ...")}
         value={p.reasoning}
         onChange={(e) => setPred({ reasoning: e.target.value })}
         maxLength={1500}
@@ -88,7 +89,7 @@ export function PredictPanel({ def, attempt, update, onLocked }: { def: Experime
 
       {def.level !== 'A' && (
         <TextArea
-          label="Болжамым өз сөзіммен (міндетті емес)"
+          label={tr("Болжамым өз сөзіммен (міндетті емес)")}
           rows={2}
           value={p.ownWords}
           onChange={(e) => setPred({ ownWords: e.target.value })}
@@ -97,8 +98,8 @@ export function PredictPanel({ def, attempt, update, onLocked }: { def: Experime
       )}
 
       <fieldset>
-        <legend className="label">Сенімділігім</legend>
-        <div role="radiogroup" aria-label="Сенімділік деңгейі" className="grid grid-cols-3 gap-2">
+        <legend className="label">{tr("Сенімділігім")}</legend>
+        <div role="radiogroup" aria-label={tr("Сенімділік деңгейі")} className="grid grid-cols-3 gap-2">
           {CONFIDENCE.map((c) => {
             const on = p.confidence === c.value;
             return (
@@ -122,7 +123,7 @@ export function PredictPanel({ def, attempt, update, onLocked }: { def: Experime
         </div>
       </fieldset>
 
-      <MissingList items={missing} title="Тәжірибені бастау үшін:" />
+      <MissingList items={missing} title={tr("Тәжірибені бастау үшін:")} />
 
       <Button
         size="lg"
@@ -133,11 +134,11 @@ export function PredictPanel({ def, attempt, update, onLocked }: { def: Experime
         icon={missing.length ? <Lock size={18} /> : <Play size={18} />}
         data-testid="lock-prediction"
       >
-        Болжамды бекіту және тәжірибені бастау
+        {tr("Болжамды бекіту және тәжірибені бастау")}
       </Button>
 
       <details className="rounded-xl bg-canvas p-3 text-sm">
-        <summary className="cursor-pointer font-semibold text-navy">Зерттеушінің үш ережесі</summary>
+        <summary className="cursor-pointer font-semibold text-navy">{tr("Зерттеушінің үш ережесі")}</summary>
         <ol className="mt-2 space-y-1.5">
           {RESEARCHER_RULES.map((r, i) => (
             <li key={r.title}>

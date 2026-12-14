@@ -18,6 +18,10 @@ import './styles/index.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { LANG, tr } from './i18n';
+
+document.documentElement.lang = LANG;
+document.title = tr("Реакцияға дейін ойлан — виртуалды зертхана");
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -5,14 +5,20 @@ import type { ExperimentId } from '@/content/types';
 import type { DataStore } from './DataStore';
 import { makeAttempt, makeStudent } from './factories';
 import type { Attempt, Score, StudentProfile, TeacherAssessment } from './types';
+import { tr } from '@/i18n';
 
 /**
  * DEMONSTRATION DATA ONLY. Fictional students and generated answers so a teacher can try the
  * dashboard. Every record is flagged isDemo and shown with a «Демонстрациялық деректер» label.
  * These are not real results and must not be presented as such.
  */
-const NAMES = ['Әлихан Б.', 'Аружан С.', 'Нұрислам К.', 'Томирис А.', 'Ерасыл Ж.', 'Айым Т.', 'Дамир О.', 'Інжу М.', 'Санжар Е.', 'Мадина Р.', 'Ахмет Ғ.', 'Әсел Қ.'];
-export const DEMO_CLASS = '8 «Ә» (демо)';
+/**
+ * DEMONSTRATION DATA ONLY. Fictional students and generated answers so a teacher can try the
+ * dashboard. Every record is flagged isDemo and shown with a «Демонстрациялық деректер» label.
+ * These are not real results and must not be presented as such.
+ */
+const NAMES = [tr("Әлихан Б."), tr("Аружан С."), tr("Нұрислам К."), tr("Томирис А."), tr("Ерасыл Ж."), tr("Айым Т."), tr("Дамир О."), tr("Інжу М."), tr("Санжар Е."), tr("Мадина Р."), tr("Ахмет Ғ."), tr("Әсел Қ.")];
+export const DEMO_CLASS = tr("8 «Ә» (демо)");
 
 function rng(seed: number) {
   let s = seed;
@@ -50,21 +56,21 @@ export async function seedDemo(store: DataStore) {
         a.prediction.answers[part.id] = correct ? key.correct[part.id] : wrong[Math.floor(r() * wrong.length)].id;
       }
       a.prediction.confidence = (1 + Math.floor(r() * 3)) as Confidence;
-      a.prediction.reasoning = r() < 0.6 ? 'Менің болжамым осындай, өйткені тұрмыста осыған ұқсас құбылысты көргенмін және бөлшектер туралы білемін.' : 'Солай болады деп ойлаймын.';
+      a.prediction.reasoning = r() < 0.6 ? tr("Менің болжамым осындай, өйткені тұрмыста осыған ұқсас құбылысты көргенмін және бөлшектер туралы білемін.") : tr("Солай болады деп ойлаймын.");
       a.prediction.lockedAt = when;
       const finished = r() < 0.8;
       a.stage = finished ? 'done' : 'observe';
       if (finished) {
-        for (const f of def.observationFields) a.observation.measurements[f.id] = f.kind === 'number' ? (10 + r() * 50).toFixed(1) : f.kind === 'multi' ? [] : 'Демо жазба';
-        a.observation = { ...a.observation, changed: 'Демо', constant: 'Демо', measured: 'Демо', noticed: 'Модельде өзгерісті байқадым (демо).', runs: [{ label: 'демо', at: when }] };
-        a.comparison = { verdict: r() < 0.5 ? 'confirmed' : r() < 0.5 ? 'partial' : 'notConfirmed', difference: 'Болжамымның бір бөлігі расталды, себебі модельдің көрсеткіші басқаша болды (демо).' };
-        a.justification = { conclusion: 'Демо қорытынды.', data: 'Демо дерек.', law: key.law, comparisonText: 'Демо салыстыру.', limitation: key.modelLimit, reflectionBefore: 'басқаша', reflectionNow: 'дұрыс түсінікті', reflectionBecause: 'модель көрсетті' };
+        for (const f of def.observationFields) a.observation.measurements[f.id] = f.kind === 'number' ? (10 + r() * 50).toFixed(1) : f.kind === 'multi' ? [] : tr("Демо жазба");
+        a.observation = { ...a.observation, changed: tr("Демо"), constant: tr("Демо"), measured: tr("Демо"), noticed: tr("Модельде өзгерісті байқадым (демо)."), runs: [{ label: tr("демо"), at: when }] };
+        a.comparison = { verdict: r() < 0.5 ? 'confirmed' : r() < 0.5 ? 'partial' : 'notConfirmed', difference: tr("Болжамымның бір бөлігі расталды, себебі модельдің көрсеткіші басқаша болды (демо).") };
+        a.justification = { conclusion: tr("Демо қорытынды."), data: tr("Демо дерек."), law: key.law, comparisonText: tr("Демо салыстыру."), limitation: key.modelLimit, reflectionBefore: tr("басқаша"), reflectionNow: tr("дұрыс түсінікті"), reflectionBecause: tr("модель көрсетті") };
         a.completedAt = when;
       }
       attempts.push(a);
       if (finished && r() < 0.6) {
         const sc = (): Score => (r() < 0.25 ? 1 : 2) as Score;
-        assessments.push({ attemptId: a.id, scores: { predict: sc(), observe: sc(), compare: sc(), justify: sc(), model: (r() < 0.5 ? 1 : 2) as Score }, comment: 'Демо пікір.', assessedAt: when, isDemo: true });
+        assessments.push({ attemptId: a.id, scores: { predict: sc(), observe: sc(), compare: sc(), justify: sc(), model: (r() < 0.5 ? 1 : 2) as Score }, comment: tr("Демо пікір."), assessedAt: when, isDemo: true });
       }
     }
   }

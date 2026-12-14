@@ -1,3 +1,4 @@
+import type { TeacherAuth } from '@/lib/teacherAuth';
 import type { ExperimentId } from '@/content/types';
 import type { Confidence, Period, RubricCriterion, SelfCheckValue, Verdict } from '@/content/methodology';
 
@@ -108,7 +109,10 @@ export interface CustomScenario {
 export interface Settings {
   id: 'app';
   activeStudentId: string | null;
-  teacherPinHash: string | null;
+  /** Teacher password (salted PBKDF2 hash) — see src/lib/teacherAuth.ts. */
+  teacherAuth: TeacherAuth | null;
+  failedLogins: number;
+  lockedUntil: string | null;
   showExplanation: boolean;
   lastBackupAt: string | null;
   matrixNotes: Record<string, string>;
@@ -117,7 +121,9 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   id: 'app',
   activeStudentId: null,
-  teacherPinHash: null,
+  teacherAuth: null,
+  failedLogins: 0,
+  lockedUntil: null,
   showExplanation: true,
   lastBackupAt: null,
   matrixNotes: {},

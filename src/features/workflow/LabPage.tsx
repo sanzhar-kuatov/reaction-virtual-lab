@@ -18,7 +18,9 @@ import { ObservePanel } from './ObservePanel';
 import { PredictPanel } from './PredictPanel';
 import { Stepper } from './Stepper';
 import { useAttemptEditor } from './useAttemptEditor';
+import { tr } from '@/i18n';
 
+/** Creates a new attempt for the active student and returns its id. */
 /** Creates a new attempt for the active student and returns its id. */
 export async function createAttempt(studentId: string, experimentId: ExperimentId, isDemo = false) {
   const existing = await store.listAttempts({ studentId, experimentId });
@@ -34,11 +36,11 @@ function NeedProfile() {
     <div className="mx-auto max-w-xl px-4 py-16">
       <EmptyState
         icon={<CircleUserRound size={40} />}
-        title="Алдымен профиль таңда"
-        text="Зерттеу нәтижелерің (болжам, бақылау, қорытынды) сенің профиліңе сақталады."
+        title={tr("Алдымен профиль таңда")}
+        text={tr("Зерттеу нәтижелерің (болжам, бақылау, қорытынды) сенің профиліңе сақталады.")}
         action={
           <Button variant="teal" onClick={() => openProfileDialog()}>
-            Профиль таңдау немесе құру
+            {tr("Профиль таңдау немесе құру")}
           </Button>
         }
       />
@@ -46,6 +48,7 @@ function NeedProfile() {
   );
 }
 
+/** /lab/:expId — resume the unfinished attempt or start a new one. */
 /** /lab/:expId — resume the unfinished attempt or start a new one. */
 export function LabEntry() {
   const { expId } = useParams();
@@ -64,7 +67,7 @@ export function LabEntry() {
   }, [ready, activeStudent, expId, nav]);
   if (!isExperimentId(expId)) return <Navigate to="/experiments" replace />;
   if (ready && !activeStudent) return <NeedProfile />;
-  return <div className="p-10 text-center text-ink-mute">Зертхана дайындалуда…</div>;
+  return <div className="p-10 text-center text-ink-mute">{tr("Зертхана дайындалуда…")}</div>;
 }
 
 function InfoPanel({ def, attempt }: { def: ExperimentDefinition; attempt: Attempt }) {
@@ -74,7 +77,7 @@ function InfoPanel({ def, attempt }: { def: ExperimentDefinition; attempt: Attem
     <div className="space-y-4">
       <Card className="p-4">
         <p className="eyebrow text-teal-700">
-          {m.number}-модуль · {m.title}
+          {m.number}{tr("-модуль ·")} {m.title}
         </p>
         <h1 className="mt-1 text-xl font-bold leading-snug">
           №{def.number}. {def.title}
@@ -86,30 +89,30 @@ function InfoPanel({ def, attempt }: { def: ExperimentDefinition; attempt: Attem
         {def.virtualOnly && (
           <p className="mt-3 flex gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-800">
             <ShieldAlert size={16} className="shrink-0" />
-            Қауіпсіздік: бұл тәжірибе тек виртуалды түрде немесе мұғалімнің демонстрациясы ретінде жүргізіледі.
+            {tr("Қауіпсіздік: бұл тәжірибе тек виртуалды түрде немесе мұғалімнің демонстрациясы ретінде жүргізіледі.")}
           </p>
         )}
       </Card>
       <Card className="border-l-4 border-l-stage-predict p-4">
-        <p className="eyebrow mb-1 text-stage-predict">Болжамға сұрақ</p>
+        <p className="eyebrow mb-1 text-stage-predict">{tr("Болжамға сұрақ")}</p>
         <p className="text-[15px] leading-relaxed" data-testid="question">
           {def.question}
         </p>
       </Card>
       {locked && (
         <Card className="p-4">
-          <p className="eyebrow mb-1 text-stage-observe">Айнымалылар</p>
+          <p className="eyebrow mb-1 text-stage-observe">{tr("Айнымалылар")}</p>
           <p className="text-sm leading-relaxed">{def.variablesText}</p>
-          <p className="eyebrow mb-1 mt-3 text-stage-observe">Бақылау тапсырмасы</p>
+          <p className="eyebrow mb-1 mt-3 text-stage-observe">{tr("Бақылау тапсырмасы")}</p>
           <p className="text-sm leading-relaxed">{def.observationText}</p>
         </Card>
       )}
       <Card className="p-4">
-        <p className="eyebrow mb-1 text-navy-400">Модельдің шегі</p>
-        <p className="text-sm text-ink-soft">Модель нені көрсетпейді? Нақты тәжірибеде не басқаша болуы мүмкін? — «Негізде» кезеңінде жауап бер.</p>
+        <p className="eyebrow mb-1 text-navy-400">{tr("Модельдің шегі")}</p>
+        <p className="text-sm text-ink-soft">{tr("Модель нені көрсетпейді? Нақты тәжірибеде не басқаша болуы мүмкін? — «Негізде» кезеңінде жауап бер.")}</p>
       </Card>
       <p className="px-1 text-xs text-ink-mute">
-        Модельдегі барлық сандар — иллюстрациялық модельдік деректер, нақты зертханадағы өлшем емес.
+        {tr("Модельдегі барлық сандар — иллюстрациялық модельдік деректер, нақты зертханадағы өлшем емес.")}
       </p>
     </div>
   );
@@ -122,11 +125,11 @@ function LockedModel({ def }: { def: ExperimentDefinition }) {
       <span className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl text-white shadow-card" style={{ background: s.color }}>
         <Lock size={30} />
       </span>
-      <h2 className="text-xl font-bold">Модель әзірге жабық</h2>
+      <h2 className="text-xl font-bold">{tr("Модель әзірге жабық")}</h2>
       <p className="mt-2 max-w-md text-ink-soft">
-        Виртуалды тәжірибе болжам толық жазылып, сенімділік белгіленгеннен кейін ғана іске қосылады. Бұл — әдістің басты шарты.
+        {tr("Виртуалды тәжірибе болжам толық жазылып, сенімділік белгіленгеннен кейін ғана іске қосылады. Бұл — әдістің басты шарты.")}
       </p>
-      <p className="mt-4 max-w-md text-sm font-semibold text-navy">«Ойланбай көрілген тәжірибе — жай анимация. Болжаммен көрілген тәжірибе — зерттеу.»</p>
+      <p className="mt-4 max-w-md text-sm font-semibold text-navy">{tr("«Ойланбай көрілген тәжірибе — жай анимация. Болжаммен көрілген тәжірибе — зерттеу.»")}</p>
       <p className="mt-6 text-xs text-ink-mute">№{def.number}. {def.title}</p>
     </div>
   );
@@ -155,11 +158,11 @@ export function LabPage() {
 
   if (!isExperimentId(expId)) return <Navigate to="/experiments" replace />;
   const def = experimentById(expId)!;
-  if (attempt === undefined || !ready) return <div className="p-10 text-center text-ink-mute">Жүктелуде…</div>;
+  if (attempt === undefined || !ready) return <div className="p-10 text-center text-ink-mute">{tr("Жүктелуде…")}</div>;
   if (attempt === null || attempt.experimentId !== expId)
     return (
       <div className="mx-auto max-w-xl px-4 py-16">
-        <EmptyState title="Зерттеу табылмады" text="Бұл зерттеу жойылған немесе басқа құрылғыда жасалған болуы мүмкін." action={<Link className="font-semibold text-teal-700 underline" to="/experiments">Тәжірибелер тізіміне оралу</Link>} />
+        <EmptyState title={tr("Зерттеу табылмады")} text={tr("Бұл зерттеу жойылған немесе басқа құрылғыда жасалған болуы мүмкін.")} action={<Link className="font-semibold text-teal-700 underline" to="/experiments">{tr("Тәжірибелер тізіміне оралу")}</Link>} />
       </div>
     );
   const owner = activeStudent?.id === attempt.studentId;
@@ -181,14 +184,14 @@ export function LabPage() {
     <div className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6">
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <Link to="/experiments" className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-navy">
-          <ArrowLeft size={16} /> Тәжірибелер
+          <ArrowLeft size={16} /> {tr("Тәжірибелер")}
         </Link>
         <span className="text-sm text-ink-mute">
-          · {attempt.attemptNo}-зерттеу{!owner && ' · мұғалімнің қарауы (тек оқу)'}
+          · {attempt.attemptNo}{tr("-зерттеу")}{!owner && tr(" · мұғалімнің қарауы (тек оқу)")}
         </span>
         <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-ink-mute" aria-live="polite">
           {saving === 'error' ? <CloudOff size={14} className="text-red-700" /> : <Cloud size={14} />}
-          {saving === 'pending' ? 'Сақталуда…' : saving === 'error' ? 'Сақталмады' : 'Барлық өзгеріс сақталды'}
+          {saving === 'pending' ? tr("Сақталуда…") : saving === 'error' ? tr("Сақталмады") : tr("Барлық өзгеріс сақталды")}
         </span>
       </div>
       <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center">
@@ -197,7 +200,7 @@ export function LabPage() {
         </div>
         {finished && (
           <Button variant={current === 'done' ? 'primary' : 'secondary'} onClick={() => setView('done')} icon={<Eye size={16} />}>
-            Қорытынды бет
+            {tr("Қорытынды бет")}
           </Button>
         )}
       </div>
@@ -206,10 +209,10 @@ export function LabPage() {
         <DonePanel def={def} attempt={attempt} update={update} onNewAttempt={newAttempt} />
       ) : (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_400px] xl:grid-cols-[300px_minmax(0,1fr)_400px]">
-          <aside className="order-1 min-w-0 lg:col-span-2 xl:col-span-1" aria-label="Тәжірибе туралы">
+          <aside className="order-1 min-w-0 lg:col-span-2 xl:col-span-1" aria-label={tr("Тәжірибе туралы")}>
             <InfoPanel def={def} attempt={attempt} />
           </aside>
-          <section className="order-2 min-w-0" aria-label="Виртуалды зертхана">
+          <section className="order-2 min-w-0" aria-label={tr("Виртуалды зертхана")}>
             {locked ? (
               <Card className="p-3 sm:p-4">
                 <Sim measurements={attempt.observation.measurements} record={readOnly ? () => {} : record} logRun={readOnly ? () => {} : logRun} />
@@ -218,7 +221,7 @@ export function LabPage() {
               <LockedModel def={def} />
             )}
           </section>
-          <section className="order-3 min-w-0" aria-label="Зерттеу парағы">
+          <section className="order-3 min-w-0" aria-label={tr("Зерттеу парағы")}>
             <Card className="p-4 sm:p-5">
               {current === 'predict' && <PredictPanel def={def} attempt={attempt} update={update} onLocked={() => setView('observe')} />}
               {current === 'observe' && <ObservePanel def={def} attempt={attempt} update={update} readOnly={readOnly} onNext={() => setView('compare')} />}
@@ -237,9 +240,9 @@ function NeedProfileOrOwner() {
     <div className="mx-auto max-w-xl px-4 py-16">
       <EmptyState
         icon={<CircleUserRound size={40} />}
-        title="Бұл зерттеу басқа оқушыға тиесілі"
-        text="Өз профиліңді таңда немесе «Менің нәтижелерім» бөліміне өт."
-        action={<Link className="font-semibold text-teal-700 underline" to="/results">Менің нәтижелерім</Link>}
+        title={tr("Бұл зерттеу басқа оқушыға тиесілі")}
+        text={tr("Өз профиліңді таңда немесе «Менің нәтижелерім» бөліміне өт.")}
+        action={<Link className="font-semibold text-teal-700 underline" to="/results">{tr("Менің нәтижелерім")}</Link>}
       />
     </div>
   );

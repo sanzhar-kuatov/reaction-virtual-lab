@@ -4,6 +4,7 @@ import { Button, Dialog, TextInput, useToast } from '@/components/ui';
 import { makeStudent } from '@/data/factories';
 import { store } from '@/data/store';
 import { useApp } from './AppContext';
+import { tr } from '@/i18n';
 
 export function ProfileDialog() {
   const { profileDialogOpen, openProfileDialog, students, activeStudent, setActiveStudent } = useApp();
@@ -17,17 +18,17 @@ export function ProfileDialog() {
   const create = async () => {
     const n = name.trim();
     if (n.length < 2) {
-      setError('Аты-жөніңді жаз (кемінде 2 әріп).');
+      setError(tr("Аты-жөніңді жаз (кемінде 2 әріп)."));
       return;
     }
     if (real.some((s) => s.name.toLowerCase() === n.toLowerCase() && s.classGroup === group.trim())) {
-      setError('Мұндай профиль бар. Оны тізімнен таңда.');
+      setError(tr("Мұндай профиль бар. Оны тізімнен таңда."));
       return;
     }
     const st = makeStudent(n, group);
     await store.saveStudent(st);
     await setActiveStudent(st.id);
-    toast(`«${st.name}» профилі құрылды`);
+    toast(tr("«{0}» профилі құрылды", st.name));
     setName('');
     setGroup('');
     setError('');
@@ -40,13 +41,13 @@ export function ProfileDialog() {
   };
 
   return (
-    <Dialog open={profileDialogOpen} onClose={() => openProfileDialog(false)} title="Оқушы профилі">
+    <Dialog open={profileDialogOpen} onClose={() => openProfileDialog(false)} title={tr("Оқушы профилі")}>
       <p className="mb-4 text-sm text-ink-soft">
-        Профиль тек осы құрылғыда, осы браузерде сақталады. Бұл — құпиясөзсіз жергілікті профиль, қорғалған тіркелгі емес.
+        {tr("Профиль тек осы құрылғыда, осы браузерде сақталады. Бұл — құпиясөзсіз жергілікті профиль, қорғалған тіркелгі емес.")}
       </p>
       {real.length > 0 && (
         <div className="mb-5">
-          <h3 className="mb-2 text-sm font-semibold">Профильді таңда</h3>
+          <h3 className="mb-2 text-sm font-semibold">{tr("Профильді таңда")}</h3>
           <ul className="max-h-56 space-y-1 overflow-auto">
             {real.map((s) => (
               <li key={s.id}>
@@ -58,7 +59,7 @@ export function ProfileDialog() {
                     <span className="font-semibold text-navy">{s.name}</span>
                     {s.classGroup && <span className="ml-2 text-sm text-ink-mute">{s.classGroup}</span>}
                   </span>
-                  {activeStudent?.id === s.id && <Check size={18} className="text-teal-700" aria-label="таңдалған" />}
+                  {activeStudent?.id === s.id && <Check size={18} className="text-teal-700" aria-label={tr("таңдалған")} />}
                 </button>
               </li>
             ))}
@@ -67,12 +68,12 @@ export function ProfileDialog() {
       )}
       {demo.length > 0 && (
         <details className="mb-5 text-sm">
-          <summary className="cursor-pointer font-semibold text-ink-soft">Демонстрациялық профильдер ({demo.length})</summary>
+          <summary className="cursor-pointer font-semibold text-ink-soft">{tr("Демонстрациялық профильдер (")}{demo.length})</summary>
           <ul className="mt-2 space-y-1">
             {demo.map((s) => (
               <li key={s.id}>
                 <button onClick={() => pick(s.id)} className="w-full rounded-md px-3 py-1.5 text-left hover:bg-slate-100">
-                  {s.name} <span className="text-ink-mute">· {s.classGroup} · демо</span>
+                  {s.name} <span className="text-ink-mute">· {s.classGroup} {tr("· демо")}</span>
                 </button>
               </li>
             ))}
@@ -86,12 +87,12 @@ export function ProfileDialog() {
           void create();
         }}
       >
-        <h3 className="text-sm font-semibold">Жаңа профиль</h3>
-        <TextInput label="Аты-жөні" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" maxLength={80} />
-        <TextInput label="Сынып (міндетті емес)" placeholder="мысалы, 8 «А»" value={group} onChange={(e) => setGroup(e.target.value)} maxLength={20} />
+        <h3 className="text-sm font-semibold">{tr("Жаңа профиль")}</h3>
+        <TextInput label={tr("Аты-жөні")} value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" maxLength={80} />
+        <TextInput label={tr("Сынып (міндетті емес)")} placeholder={tr("мысалы, 8 «А»")} value={group} onChange={(e) => setGroup(e.target.value)} maxLength={20} />
         {error && <p className="text-sm font-medium text-red-700" role="alert">{error}</p>}
         <Button type="submit" variant="teal" icon={<UserPlus size={18} />}>
-          Профиль құру
+          {tr("Профиль құру")}
         </Button>
       </form>
     </Dialog>

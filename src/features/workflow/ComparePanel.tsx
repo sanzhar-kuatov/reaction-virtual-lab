@@ -5,6 +5,7 @@ import type { Attempt } from '@/data/types';
 import { Button, cx, TextArea } from '@/components/ui';
 import { comparisonMissing } from '@/lib/workflow';
 import { MissingList, ObservationTable, PanelTitle, PredictionSummary } from './shared';
+import { tr } from '@/i18n';
 
 export function ComparePanel({ def, attempt, update, onNext, readOnly }: { def: ExperimentDefinition; attempt: Attempt; update: (fn: (a: Attempt) => Attempt, immediate?: boolean) => Promise<void>; onNext: () => void; readOnly?: boolean }) {
   const s = stageById('compare');
@@ -13,25 +14,25 @@ export function ComparePanel({ def, attempt, update, onNext, readOnly }: { def: 
   const set = (patch: Partial<Attempt['comparison']>) => update((a) => ({ ...a, comparison: { ...a.comparison, ...patch } }));
   return (
     <div className="space-y-5">
-      <PanelTitle color={s.color} eyebrow="3-кезең · Салыстыр" title="Болжам мен нәтиже">
-        Бастапқы болжамыңды өз бақылау деректеріңмен адал салыстыр. Қай бөлігі расталды, қай бөлігі расталмады?
+      <PanelTitle color={s.color} eyebrow={tr("3-кезең · Салыстыр")} title={tr("Болжам мен нәтиже")}>
+        {tr("Бастапқы болжамыңды өз бақылау деректеріңмен адал салыстыр. Қай бөлігі расталды, қай бөлігі расталмады?")}
       </PanelTitle>
       <div className="grid gap-3">
         <PredictionSummary def={def} attempt={attempt} compact />
         <div className="rounded-xl border-2 border-stage-observe/30 bg-[#FFFBF2] p-3">
-          <p className="mb-2 text-xs font-bold uppercase tracking-wider text-stage-observe">Менің бақылау деректерім</p>
+          <p className="mb-2 text-xs font-bold uppercase tracking-wider text-stage-observe">{tr("Менің бақылау деректерім")}</p>
           <ObservationTable def={def} values={attempt.observation.measurements} readOnly />
           {attempt.observation.noticed && (
             <p className="mt-2 text-sm">
-              <span className="font-semibold">Не байқадым: </span>
+              <span className="font-semibold">{tr("Не байқадым:")} </span>
               {attempt.observation.noticed}
             </p>
           )}
         </div>
       </div>
       <fieldset>
-        <legend className="label">Менің болжамым:</legend>
-        <div role="radiogroup" aria-label="Болжамның расталуы" className="grid gap-1.5">
+        <legend className="label">{tr("Менің болжамым:")}</legend>
+        <div role="radiogroup" aria-label={tr("Болжамның расталуы")} className="grid gap-1.5">
           {VERDICTS.map((v) => (
             <label
               key={v.value}
@@ -48,9 +49,9 @@ export function ComparePanel({ def, attempt, update, onNext, readOnly }: { def: 
         </div>
       </fieldset>
       <TextArea
-        label="Айырмашылығы"
-        hint="Болжамыңның қай бөлігі расталды, қайсысы расталмады? Нақты дерекке сілтеме жаса."
-        placeholder="Мен ... деп болжадым, бірақ модель ... көрсетті."
+        label={tr("Айырмашылығы")}
+        hint={tr("Болжамыңның қай бөлігі расталды, қайсысы расталмады? Нақты дерекке сілтеме жаса.")}
+        placeholder={tr("Мен ... деп болжадым, бірақ модель ... көрсетті.")}
         value={c.difference}
         onChange={(e) => set({ difference: e.target.value })}
         disabled={readOnly}
@@ -58,8 +59,8 @@ export function ComparePanel({ def, attempt, update, onNext, readOnly }: { def: 
       />
       {!readOnly && (
         <>
-          <p className="rounded-lg bg-[#ECF8F0] px-3 py-2 text-sm text-green-900">Қате болжам — табыс: болжам расталмаса, сен жаңа нәрсе білдің. Тек оның себебін түсіндір.</p>
-          <MissingList items={missing} title="«Негізде» кезеңіне өту үшін:" />
+          <p className="rounded-lg bg-[#ECF8F0] px-3 py-2 text-sm text-green-900">{tr("Қате болжам — табыс: болжам расталмаса, сен жаңа нәрсе білдің. Тек оның себебін түсіндір.")}</p>
+          <MissingList items={missing} title={tr("«Негізде» кезеңіне өту үшін:")} />
           <Button
             size="lg"
             className="w-full"
@@ -72,7 +73,7 @@ export function ComparePanel({ def, attempt, update, onNext, readOnly }: { def: 
             icon={<ArrowRight size={18} />}
             data-testid="to-justify"
           >
-            Негіздеуге өту
+            {tr("Негіздеуге өту")}
           </Button>
         </>
       )}

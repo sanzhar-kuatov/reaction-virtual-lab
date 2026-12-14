@@ -5,14 +5,15 @@ import { Readout, SceneSvg } from '@/components/lab/equipment';
 import { e04React, e04Step } from '../engines/e04';
 import { RecordButton } from '../SimControls';
 import type { SimProps } from '../types';
+import { tr } from '@/i18n';
 
 function Stepper({ label, value, set, min, max, disabled }: { label: string; value: number; set: (n: number) => void; min: number; max: number; disabled: boolean }) {
   return (
     <div className="flex items-center gap-2">
       <span className="text-sm font-semibold text-navy">{label}</span>
-      <button className="rounded-md border border-line p-1 disabled:opacity-40" aria-label={`${label} азайту`} disabled={disabled || value <= min} onClick={() => set(value - 1)}><Minus size={14} /></button>
+      <button className="rounded-md border border-line p-1 disabled:opacity-40" aria-label={tr("{0} азайту", label)} disabled={disabled || value <= min} onClick={() => set(value - 1)}><Minus size={14} /></button>
       <span className="num w-6 text-center font-bold">{value}</span>
-      <button className="rounded-md border border-line p-1 disabled:opacity-40" aria-label={`${label} арттыру`} disabled={disabled || value >= max} onClick={() => set(value + 1)}><Plus size={14} /></button>
+      <button className="rounded-md border border-line p-1 disabled:opacity-40" aria-label={tr("{0} арттыру", label)} disabled={disabled || value >= max} onClick={() => set(value + 1)}><Plus size={14} /></button>
     </div>
   );
 }
@@ -39,13 +40,13 @@ export function E04Sim({ measurements, record, logRun }: SimProps) {
       <div className="flex flex-wrap items-center gap-4">
         <Stepper label="H₂" value={h2} set={(n) => { setH2(n); setEvents(0); }} min={1} max={8} disabled={events > 0} />
         <Stepper label="O₂" value={o2} set={(n) => { setO2(n); setEvents(0); }} min={1} max={6} disabled={events > 0} />
-        <span className="text-xs text-ink-mute">Бастапқы сандарды тек реакцияға дейін өзгертуге болады.</span>
+        <span className="text-xs text-ink-mute">{tr("Бастапқы сандарды тек реакцияға дейін өзгертуге болады.")}</span>
       </div>
       <div className="overflow-hidden rounded-xl border border-line">
-        <SceneSvg label={`Ыдыста ${s.h2} сутек, ${s.o2} оттек, ${s.water} су молекуласы.`}>
+        <SceneSvg label={tr("Ыдыста {0} сутек, {1} оттек, {2} су молекуласы.", s.h2, s.o2, s.water)}>
           <rect width="640" height="400" fill="#F8FAFD" />
           <rect x="40" y="60" width="560" height="300" rx="20" fill="#fff" stroke="#7B93AD" strokeWidth="2.5" />
-          <text x="40" y="40" fontSize="15" fontWeight="700" fill="#0B2545">Бөлшектер моделі: 2H₂ + O₂ → 2H₂O</text>
+          <text x="40" y="40" fontSize="15" fontWeight="700" fill="#0B2545">{tr("Бөлшектер моделі: 2H₂ + O₂ → 2H₂O")}</text>
           {molecules.map((m, idx) => {
             const cx = 90 + (idx % 8) * 64;
             const cy = 110 + Math.floor(idx / 8) * 70;
@@ -59,25 +60,25 @@ export function E04Sim({ measurements, record, logRun }: SimProps) {
               </g>
             );
           })}
-          <text x="320" y="385" textAnchor="middle" fontSize="12" fill="#64748B">● ақ — сутек атомы (H) · ● қызыл — оттек атомы (O)</text>
+          <text x="320" y="385" textAnchor="middle" fontSize="12" fill="#64748B">{tr("● ақ — сутек атомы (H) · ● қызыл — оттек атомы (O)")}</text>
         </SceneSvg>
       </div>
       <div className="flex flex-wrap gap-2 rounded-xl border border-line bg-white px-3 py-2">
-        <Button size="sm" variant="teal" disabled={s.done} onClick={() => setEvents((e) => e + 1)}>Соқтығыстыру (2H₂ + O₂ → 2H₂O)</Button>
-        <Button size="sm" variant="secondary" disabled={s.done} onClick={() => setEvents(s.maxEvents)}>Барлығын әрекеттестіру</Button>
-        <Button size="sm" variant="secondary" onClick={() => setEvents(0)}>Қайталау</Button>
-        {s.done && events > 0 && <span className="self-center text-sm font-semibold text-navy" role="status">Реакция аяқталды: {final.limiting === 'none' ? 'артық зат жоқ' : `артық ${final.limiting === 'H2' ? 'оттек' : 'сутек'} қалды`}.</span>}
+        <Button size="sm" variant="teal" disabled={s.done} onClick={() => setEvents((e) => e + 1)}>{tr("Соқтығыстыру (2H₂ + O₂ → 2H₂O)")}</Button>
+        <Button size="sm" variant="secondary" disabled={s.done} onClick={() => setEvents(s.maxEvents)}>{tr("Барлығын әрекеттестіру")}</Button>
+        <Button size="sm" variant="secondary" onClick={() => setEvents(0)}>{tr("Қайталау")}</Button>
+        {s.done && events > 0 && <span className="self-center text-sm font-semibold text-navy" role="status">{tr("Реакция аяқталды:")} {final.limiting === 'none' ? tr("артық зат жоқ") : tr("артық {0} қалды", final.limiting === 'H2' ? tr("оттек") : tr("сутек"))}.</span>}
       </div>
       <div className="grid gap-3 sm:grid-cols-4">
-        <Readout label="H₂ қалды" value={String(s.h2)} />
-        <Readout label="O₂ қалды" value={String(s.o2)} />
-        <Readout label="H₂O түзілді" value={String(s.water)} />
-        <Readout label="Атомдар: H / O" value={`${atoms.H} / ${atoms.O}`} />
+        <Readout label={tr("H₂ қалды")} value={String(s.h2)} />
+        <Readout label={tr("O₂ қалды")} value={String(s.o2)} />
+        <Readout label={tr("H₂O түзілді")} value={String(s.water)} />
+        <Readout label={tr("Атомдар: H / O")} value={`${atoms.H} / ${atoms.O}`} />
       </div>
-      <p className="text-xs text-ink-mute">Атомдар саны реакцияға дейін: H — {final.atomsBefore.H}, O — {final.atomsBefore.O}. Қазір: H — {atoms.H}, O — {atoms.O}.</p>
+      <p className="text-xs text-ink-mute">{tr("Атомдар саны реакцияға дейін: H —")} {final.atomsBefore.H}, O — {final.atomsBefore.O}{tr(". Қазір: H —")} {atoms.H}, O — {atoms.O}.</p>
       <div className="flex flex-wrap gap-1.5">
         <RecordButton disabled={!s.done || !base || events === 0} done={!!measurements.water} onClick={() => { record('water', String(s.water)); record('left_h2', String(s.h2)); record('left_o2', String(s.o2)); }}>
-          {base ? 'Нәтижені (4 H₂ + 3 O₂) кестеге жазу' : 'Кестедегі жол 4 H₂ + 3 O₂ үшін — басқа сандардың нәтижесін өзің жаз'}
+          {base ? tr("Нәтижені (4 H₂ + 3 O₂) кестеге жазу") : tr("Кестедегі жол 4 H₂ + 3 O₂ үшін — басқа сандардың нәтижесін өзің жаз")}
         </RecordButton>
       </div>
     </div>

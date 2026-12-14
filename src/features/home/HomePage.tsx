@@ -7,6 +7,7 @@ import { PROJECT, RESEARCHER_RULES, SLOGAN_1, SLOGAN_2, STAGES } from '@/content
 import { Card, ProgressBar } from '@/components/ui';
 import { store, useLive } from '@/data/store';
 import { statusByExperiment } from '../progress';
+import { tr } from '@/i18n';
 
 function HeroIllustration() {
   return (
@@ -24,12 +25,12 @@ function HeroIllustration() {
       <text x="252" y="295" textAnchor="end" fontFamily="ui-monospace, Consolas, monospace" fontSize="15" fill="#7CFFB2">152.40</text>
       <g transform="translate(312 64)">
         <rect width="92" height="60" rx="12" fill="#fff" stroke="#BFD0F7" />
-        <text x="46" y="26" textAnchor="middle" fontSize="12" fontWeight="700" fill="#2563EB">Болжам?</text>
+        <text x="46" y="26" textAnchor="middle" fontSize="12" fontWeight="700" fill="#2563EB">{tr("Болжам?")}</text>
         <text x="46" y="44" textAnchor="middle" fontSize="11" fill="#64748B">1 · 2 · 3</text>
       </g>
       <g transform="translate(28 120)">
         <rect width="90" height="48" rx="12" fill="#fff" stroke="#F3D9A8" />
-        <text x="45" y="29" textAnchor="middle" fontSize="12" fontWeight="700" fill="#B45309">m = ? г</text>
+        <text x="45" y="29" textAnchor="middle" fontSize="12" fontWeight="700" fill="#B45309">{tr("m = ? г")}</text>
       </g>
     </svg>
   );
@@ -49,33 +50,33 @@ export function HomePage() {
       <section className="relative overflow-hidden border-b border-line bg-white">
         <div className="mx-auto grid max-w-[1440px] items-center gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:py-16">
           <div className="animate-fade-up">
-            <p className="eyebrow text-teal-700">Виртуалды химия зертханасы · 8-сынып</p>
+            <p className="eyebrow text-teal-700">{tr("Виртуалды химия зертханасы · 8-сынып")}</p>
             <h1 className="mt-3 text-4xl font-extrabold leading-[1.1] sm:text-5xl">«{PROJECT.name}»</h1>
-            <p className="mt-4 max-w-2xl text-lg text-ink-soft">Болжамды тексеруге негізделген виртуалды зертхана: әр тәжірибе болжамнан басталады, бақылаумен тексеріледі, салыстырумен ой қозғап, ғылыми негізбен аяқталады.</p>
+            <p className="mt-4 max-w-2xl text-lg text-ink-soft">{tr("Болжамды тексеруге негізделген виртуалды зертхана: әр тәжірибе болжамнан басталады, бақылаумен тексеріледі, салыстырумен ой қозғап, ғылыми негізбен аяқталады.")}</p>
             <blockquote className="mt-6 border-l-4 border-teal pl-4 text-lg font-semibold text-navy">
               «{SLOGAN_1} <span className="text-teal-700">{SLOGAN_2}</span>»
             </blockquote>
             <div className="mt-8 flex flex-wrap gap-3">
               {activeStudent ? (
                 <Link to={continueTo} className="inline-flex h-12 items-center gap-2 rounded-lg bg-navy px-6 font-semibold text-white hover:bg-navy-700" data-testid="continue">
-                  <FlaskConical size={20} /> {attempts.length ? 'Оқуды жалғастыру' : 'Зерттеуді бастау'}
+                  <FlaskConical size={20} /> {attempts.length ? tr("Оқуды жалғастыру") : tr("Зерттеуді бастау")}
                 </Link>
               ) : (
                 <button onClick={() => openProfileDialog()} className="inline-flex h-12 items-center gap-2 rounded-lg bg-navy px-6 font-semibold text-white hover:bg-navy-700">
-                  <FlaskConical size={20} /> Оқушы режимі: профиль таңдау
+                  <FlaskConical size={20} /> {tr("Оқушы режимі: профиль таңдау")}
                 </button>
               )}
               <Link to="/teacher" className="inline-flex h-12 items-center gap-2 rounded-lg border border-line bg-white px-6 font-semibold text-navy hover:bg-navy-50">
-                <GraduationCap size={20} /> Мұғалім режимі
+                <GraduationCap size={20} /> {tr("Мұғалім режимі")}
               </Link>
               <Link to="/demo" className="inline-flex h-12 items-center gap-2 rounded-lg px-4 font-semibold text-teal-700 hover:bg-teal-50">
-                <Presentation size={20} /> Демонстрация
+                <Presentation size={20} /> {tr("Демонстрация")}
               </Link>
             </div>
             {activeStudent && (
               <div className="mt-6 max-w-md">
-                <div className="mb-1 flex justify-between text-sm"><span className="font-semibold text-navy">{activeStudent.name}: прогресс</span><span className="num text-ink-mute">{completed} / 12</span></div>
-                <ProgressBar value={completed} max={12} label="Аяқталған тәжірибелер" />
+                <div className="mb-1 flex justify-between text-sm"><span className="font-semibold text-navy">{activeStudent.name}{tr(": прогресс")}</span><span className="num text-ink-mute">{completed} / 12</span></div>
+                <ProgressBar value={completed} max={12} label={tr("Аяқталған тәжірибелер")} />
               </div>
             )}
           </div>
@@ -84,8 +85,8 @@ export function HomePage() {
       </section>
 
       <section className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6">
-        <p className="eyebrow text-teal-700">Әдістеме</p>
-        <h2 className="mt-1 text-2xl font-bold">Төрт міндетті қадам</h2>
+        <p className="eyebrow text-teal-700">{tr("Әдістеме")}</p>
+        <h2 className="mt-1 text-2xl font-bold">{tr("Төрт міндетті қадам")}</h2>
         <ol className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {STAGES.map((s) => (
             <li key={s.id}>
@@ -111,10 +112,10 @@ export function HomePage() {
         <div className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="eyebrow text-teal-700">12 тәжірибе · 4 модуль</p>
-              <h2 className="mt-1 text-2xl font-bold">Зерттеу модульдері</h2>
+              <p className="eyebrow text-teal-700">{tr("12 тәжірибе · 4 модуль")}</p>
+              <h2 className="mt-1 text-2xl font-bold">{tr("Зерттеу модульдері")}</h2>
             </div>
-            <Link to="/experiments" className="inline-flex items-center gap-1.5 font-semibold text-teal-700 hover:underline">Барлық тәжірибелер <ArrowRight size={18} /></Link>
+            <Link to="/experiments" className="inline-flex items-center gap-1.5 font-semibold text-teal-700 hover:underline">{tr("Барлық тәжірибелер")} <ArrowRight size={18} /></Link>
           </div>
           <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             {MODULES.map((m) => {
@@ -122,15 +123,15 @@ export function HomePage() {
               const doneN = exps.filter((e) => (st.get(e.id)?.completed ?? 0) > 0).length;
               return (
                 <Link key={m.id} to={`/experiments?module=${m.id}`} className="card group flex flex-col p-5 transition-shadow hover:shadow-lift">
-                  <span className="eyebrow text-ink-mute">{m.number}-модуль</span>
+                  <span className="eyebrow text-ink-mute">{m.number}{tr("-модуль")}</span>
                   <h3 className="mt-1 text-lg font-bold group-hover:text-teal-700">«{m.title}»</h3>
                   <p className="mt-1 text-sm text-ink-soft">{m.goal}</p>
                   <ul className="mt-3 space-y-1 text-sm">
                     {exps.map((e) => <li key={e.id} className="text-ink">№{e.number}. {e.title}</li>)}
                   </ul>
                   <div className="mt-auto pt-4">
-                    <p className="mb-1 text-xs text-ink-mute">Негізгі дағды: {m.skill}{activeStudent && ` · ${doneN}/${exps.length} аяқталды`}</p>
-                    {activeStudent && <ProgressBar value={doneN} max={exps.length} label={`${m.title} прогресі`} />}
+                    <p className="mb-1 text-xs text-ink-mute">{tr("Негізгі дағды:")} {m.skill}{activeStudent && tr(" · {0}/{1} аяқталды", doneN, exps.length)}</p>
+                    {activeStudent && <ProgressBar value={doneN} max={exps.length} label={tr("{0} прогресі", m.title)} />}
                   </div>
                 </Link>
               );
@@ -141,12 +142,12 @@ export function HomePage() {
 
       <section className="mx-auto grid max-w-[1440px] gap-6 px-4 py-12 sm:px-6 lg:grid-cols-[2fr_1fr]">
         <Card className="p-6">
-          <p className="eyebrow text-teal-700">Идеяның өзегі</p>
-          <p className="mt-2 text-[15px] leading-relaxed">{PROJECT.core} Қате болжам — сәтсіздік емес, жаңалықтың басы.</p>
-          <Link to="/about" className="mt-4 inline-flex items-center gap-1.5 font-semibold text-teal-700 hover:underline">Жоба туралы толығырақ <ArrowRight size={16} /></Link>
+          <p className="eyebrow text-teal-700">{tr("Идеяның өзегі")}</p>
+          <p className="mt-2 text-[15px] leading-relaxed">{PROJECT.core} {tr("Қате болжам — сәтсіздік емес, жаңалықтың басы.")}</p>
+          <Link to="/about" className="mt-4 inline-flex items-center gap-1.5 font-semibold text-teal-700 hover:underline">{tr("Жоба туралы толығырақ")} <ArrowRight size={16} /></Link>
         </Card>
         <Card className="p-6">
-          <p className="eyebrow text-teal-700">Авторы</p>
+          <p className="eyebrow text-teal-700">{tr("Авторы")}</p>
           <p className="mt-2 text-lg font-bold text-navy">{PROJECT.author}</p>
           <p className="text-sm text-ink-soft">{PROJECT.role}</p>
           <p className="mt-2 text-sm text-ink-soft">{PROJECT.school}, {PROJECT.city}</p>

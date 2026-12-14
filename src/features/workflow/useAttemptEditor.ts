@@ -2,7 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { store } from '@/data/store';
 import type { Attempt } from '@/data/types';
 import { useToast } from '@/components/ui';
+import { onBeforeLangReload, tr } from '@/i18n';
 
+/**
+ * Local editable copy of an attempt with debounced autosave.
+ * The repository refuses changes to a locked prediction, so the UI cannot silently alter it.
+ */
 /**
  * Local editable copy of an attempt with debounced autosave.
  * The repository refuses changes to a locked prediction, so the UI cannot silently alter it.
@@ -40,11 +45,18 @@ export function useAttemptEditor(attemptId: string | undefined) {
       setSaving('saved');
     } catch (e) {
       setSaving('error');
-      toast(e instanceof Error ? e.message : 'Сақтау кезінде қате шықты', 'error');
+      toast(e instanceof Error ? e.message : tr("Сақтау кезінде қате шықты"), 'error');
     }
   }, [toast]);
 
   useEffect(() => () => void flush(), [flush]);
+  // Save pending edits before a language switch reloads the page, and (best effort) when the page is hidden.
+  useEffect(() => onBeforeLangReload(flush), [flush]);
+  useEffect(() => {
+    const onHide = () => void flush();
+    window.addEventListener('pagehide', onHide);
+    return () => window.removeEventListener('pagehide', onHide);
+  }, [flush]);
 
   /** Apply a change. `immediate` saves at once and resolves when stored. */
   const update = useCallback(

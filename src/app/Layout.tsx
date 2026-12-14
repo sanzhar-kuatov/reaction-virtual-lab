@@ -6,15 +6,17 @@ import { Button, cx } from '@/components/ui';
 import { Logo } from '@/components/Logo';
 import { useApp } from './AppContext';
 import { ProfileDialog } from './ProfileDialog';
+import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { PROJECT } from '@/content/methodology';
+import { tr } from '@/i18n';
 
 const NAV = [
-  { to: '/', label: 'Басты бет', end: true },
-  { to: '/experiments', label: 'Тәжірибелер' },
-  { to: '/results', label: 'Менің нәтижелерім' },
-  { to: '/my-scenario', label: 'Менің сценарийім' },
-  { to: '/teacher', label: 'Мұғалім кабинеті' },
-  { to: '/about', label: 'Жоба туралы' },
+  { to: '/', label: tr("Басты бет"), end: true },
+  { to: '/experiments', label: tr("Тәжірибелер") },
+  { to: '/results', label: tr("Менің нәтижелерім") },
+  { to: '/my-scenario', label: tr("Менің сценарийім") },
+  { to: '/teacher', label: tr("Мұғалім кабинеті") },
+  { to: '/about', label: tr("Жоба туралы") },
 ];
 
 function useOnline() {
@@ -40,11 +42,11 @@ function UpdatePrompt() {
   if (!needRefresh) return null;
   return (
     <div className="fixed bottom-4 left-4 z-50 flex max-w-sm items-center gap-3 rounded-xl bg-navy px-4 py-3 text-sm text-white shadow-lift no-print" role="alert">
-      <span>Қолданбаның жаңа нұсқасы дайын.</span>
+      <span>{tr("Қолданбаның жаңа нұсқасы дайын.")}</span>
       <Button size="sm" variant="teal" onClick={() => updateServiceWorker(true)}>
-        Жаңарту
+        {tr("Жаңарту")}
       </Button>
-      <button className="text-white/70 hover:text-white" onClick={() => setNeedRefresh(false)} aria-label="Кейінірек">
+      <button className="text-white/70 hover:text-white" onClick={() => setNeedRefresh(false)} aria-label={tr("Кейінірек")}>
         <X size={16} />
       </button>
     </div>
@@ -62,18 +64,18 @@ export function Layout({ children }: { children?: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2">
-        Негізгі мазмұнға өту
+        {tr("Негізгі мазмұнға өту")}
       </a>
       <header className="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur no-print">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-4 px-4 sm:px-6">
-          <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="Басты бет">
+          <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label={tr("Басты бет")}>
             <Logo size={34} />
             <span className="hidden leading-tight sm:block xl:hidden 2xl:block">
               <span className="block text-[15px] font-bold text-navy">{PROJECT.name}</span>
-              <span className="block text-[11px] font-medium text-ink-mute">Виртуалды химия зертханасы</span>
+              <span className="block text-[11px] font-medium text-ink-mute">{tr("Виртуалды химия зертханасы")}</span>
             </span>
           </Link>
-          <nav aria-label="Негізгі мәзір" className="ml-2 hidden flex-1 items-center gap-0.5 xl:flex">
+          <nav aria-label={tr("Негізгі мәзір")} className="ml-2 hidden flex-1 items-center gap-0.5 xl:flex">
             {NAV.map((n) => (
               <NavLink
                 key={n.to}
@@ -88,18 +90,19 @@ export function Layout({ children }: { children?: ReactNode }) {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2">
+            <LanguageSwitch className="hidden sm:inline-flex" />
             {!online && (
               <span className="hidden items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 sm:inline-flex" role="status">
-                <WifiOff size={14} /> Офлайн режим
+                <WifiOff size={14} /> {tr("Офлайн режим")}
               </span>
             )}
             {teacherMode && (
               <span className="hidden items-center gap-1 rounded-full bg-purple-50 px-2.5 py-1 text-xs font-semibold text-purple-800 md:inline-flex xl:hidden 2xl:inline-flex">
-                <GraduationCap size={14} /> Мұғалім режимі
+                <GraduationCap size={14} /> {tr("Мұғалім режимі")}
               </span>
             )}
-            <Link to="/demo" className="hidden h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-sm font-semibold text-navy hover:bg-navy-50 lg:inline-flex" aria-label="Демонстрация режимі" title="Демонстрация режимі">
-              <Presentation size={16} /> <span className="xl:hidden 2xl:inline">Демонстрация</span>
+            <Link to="/demo" className="hidden h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-sm font-semibold text-navy hover:bg-navy-50 lg:inline-flex" aria-label={tr("Демонстрация режимі")} title={tr("Демонстрация режимі")}>
+              <Presentation size={16} /> <span className="xl:hidden 2xl:inline">{tr("Демонстрация")}</span>
             </Link>
             <button
               onClick={() => openProfileDialog()}
@@ -107,17 +110,17 @@ export function Layout({ children }: { children?: ReactNode }) {
               data-testid="profile-button"
             >
               <CircleUserRound size={18} className="shrink-0" />
-              <span className="truncate">{activeStudent ? activeStudent.name : 'Профиль таңдау'}</span>
+              <span className="truncate">{activeStudent ? activeStudent.name : tr("Профиль таңдау")}</span>
             </button>
-            <button className="rounded-lg p-2 text-navy hover:bg-navy-50 xl:hidden" onClick={() => setMenuOpen((v) => !v)} aria-expanded={menuOpen} aria-label="Мәзір">
+            <button className="rounded-lg p-2 text-navy hover:bg-navy-50 xl:hidden" onClick={() => setMenuOpen((v) => !v)} aria-expanded={menuOpen} aria-label={tr("Мәзір")}>
               {menuOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
           </div>
         </div>
         {menuOpen && (
-          <nav aria-label="Мобильді мәзір" className="border-t border-line bg-white px-4 py-3 xl:hidden">
+          <nav aria-label={tr("Мобильді мәзір")} className="border-t border-line bg-white px-4 py-3 xl:hidden">
             <ul className="grid gap-1 sm:grid-cols-2">
-              {[...NAV, { to: '/demo', label: 'Демонстрация режимі' }].map((n) => (
+              {[...NAV, { to: '/demo', label: tr("Демонстрация режимі") }].map((n) => (
                 <li key={n.to}>
                   <NavLink
                     to={n.to}
@@ -129,6 +132,7 @@ export function Layout({ children }: { children?: ReactNode }) {
                 </li>
               ))}
             </ul>
+            <LanguageSwitch className="mt-3 sm:hidden" />
           </nav>
         )}
       </header>

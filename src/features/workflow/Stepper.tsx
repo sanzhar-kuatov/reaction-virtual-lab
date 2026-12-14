@@ -3,11 +3,12 @@ import { STAGES, type StageId } from '@/content/methodology';
 import type { AttemptStage } from '@/data/types';
 import { cx } from '@/components/ui';
 import { stageIndex } from '@/lib/workflow';
+import { tr } from '@/i18n';
 
 export function Stepper({ current, viewing, onSelect }: { current: AttemptStage; viewing: StageId | 'done'; onSelect: (s: StageId) => void }) {
   const ci = stageIndex(current);
   return (
-    <nav aria-label="Зерттеу кезеңдері" className="w-full">
+    <nav aria-label={tr("Зерттеу кезеңдері")} className="w-full">
       <ol className="grid grid-cols-4 gap-1.5 sm:gap-2">
         {STAGES.map((s, i) => {
           const reached = i <= ci;
@@ -37,7 +38,7 @@ export function Stepper({ current, viewing, onSelect }: { current: AttemptStage;
                   <span className="block truncate text-[12px] font-bold sm:text-sm" style={{ color: reached ? s.color : '#64748B' }}>
                     {s.name}
                   </span>
-                  <span className="hidden text-[11px] text-ink-mute md:block">{done ? 'Орындалды' : active ? 'Қазір' : reached ? 'Ашық' : 'Жабық'}</span>
+                  <span className="hidden text-[11px] text-ink-mute md:block">{done ? tr("Орындалды") : active ? tr("Қазір") : reached ? tr("Ашық") : tr("Жабық")}</span>
                 </span>
               </button>
             </li>

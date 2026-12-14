@@ -77,8 +77,24 @@ export async function completeExperiment(page: Page, id: ExperimentId, opts: { c
   await observeAndFinish(page);
 }
 
+export const TEACHER_PASSWORD = 'Мұғалім-2026!';
+
+/** Opens the teacher area: sets the password on a fresh device, otherwise logs in. */
 export async function enterTeacher(page: Page) {
   await go(page, '/teacher');
-  await page.getByTestId('enter-teacher').click();
+  const setup = page.getByTestId('teacher-setup');
+  const login = page.getByTestId('teacher-password');
+  await expect(setup.or(login)).toBeVisible();
+  if (await setup.isVisible()) {
+    await page.getByTestId('teacher-new-password').fill(TEACHER_PASSWORD);
+    await page.getByTestId('teacher-new-password2').fill(TEACHER_PASSWORD);
+    await setup.click();
+    await expect(page.getByTestId('recovery-code')).toBeVisible();
+    await page.getByTestId('recovery-saved').check();
+    await page.getByTestId('recovery-continue').click();
+  } else {
+    await login.fill(TEACHER_PASSWORD);
+    await page.getByTestId('enter-teacher').click();
+  }
   await expect(page.getByRole('tab', { name: 'Матрица' })).toBeVisible();
 }

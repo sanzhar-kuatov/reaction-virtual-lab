@@ -1,5 +1,8 @@
 import type { ReactNode } from 'react';
 import { SimBadge } from '@/components/ui';
+import { tr } from '@/i18n';
+
+/** Shared SVG laboratory equipment. All coordinates are in the parent SVG's user space. */
 
 /** Shared SVG laboratory equipment. All coordinates are in the parent SVG's user space. */
 
@@ -42,6 +45,7 @@ export function Backdrop({ w = 640, h = 400, benchY = 330 }: { w?: number; h?: n
 }
 
 /** Erlenmeyer flask. Origin = bottom centre. */
+/** Erlenmeyer flask. Origin = bottom centre. */
 export function Flask({ x, y, scale = 1, liquid = 0.35, color = '#BFE3F2', stopper = false, children }: { x: number; y: number; scale?: number; liquid?: number; color?: string; stopper?: boolean; children?: ReactNode }) {
   const w = 120;
   const h = 150;
@@ -70,6 +74,7 @@ export function Flask({ x, y, scale = 1, liquid = 0.35, color = '#BFE3F2', stopp
 }
 
 /** Beaker. Origin = bottom centre. */
+/** Beaker. Origin = bottom centre. */
 export function Beaker({ x, y, w = 110, h = 130, liquid = 0.55, color = '#CFE8F3', children, label }: { x: number; y: number; w?: number; h?: number; liquid?: number; color?: string; children?: ReactNode; label?: string }) {
   const lh = liquid * (h - 14);
   return (
@@ -90,6 +95,7 @@ export function Beaker({ x, y, w = 110, h = 130, liquid = 0.55, color = '#CFE8F3
   );
 }
 
+/** Rising bubbles inside a region; count ∝ intensity (0..1). Uses CSS animation. */
 /** Rising bubbles inside a region; count ∝ intensity (0..1). Uses CSS animation. */
 export function Bubbles({ x, y, w, h, intensity, color = '#FFFFFF', seed = 1 }: { x: number; y: number; w: number; h: number; intensity: number; color?: string; seed?: number }) {
   const n = Math.round(Math.max(0, Math.min(1, intensity)) * 18);
@@ -117,7 +123,8 @@ export function Bubbles({ x, y, w, h, intensity, color = '#FFFFFF', seed = 1 }: 
 }
 
 /** Digital balance. Origin = top centre of the plate. */
-export function DigitalScale({ x, y, value, unit = 'г', width = 200, digits = 2 }: { x: number; y: number; value: number; unit?: string; width?: number; digits?: number }) {
+/** Digital balance. Origin = top centre of the plate. */
+export function DigitalScale({ x, y, value, unit = tr("г"), width = 200, digits = 2 }: { x: number; y: number; value: number; unit?: string; width?: number; digits?: number }) {
   return (
     <g transform={`translate(${x} ${y})`}>
       <rect x={-width / 2 + 10} y="0" width={width - 20} height="8" rx="3" fill="url(#metal)" />
@@ -133,6 +140,7 @@ export function DigitalScale({ x, y, value, unit = 'г', width = 200, digits = 2
   );
 }
 
+/** Vertical thermometer. Origin = bulb centre. */
 /** Vertical thermometer. Origin = bulb centre. */
 export function Thermometer({ x, y, value, min = 0, max = 40, height = 200 }: { x: number; y: number; value: number; min?: number; max?: number; height?: number }) {
   const f = Math.max(0, Math.min(1, (value - min) / (max - min)));
@@ -158,6 +166,7 @@ export function Thermometer({ x, y, value, min = 0, max = 40, height = 200 }: { 
   );
 }
 
+/** Horizontal gas syringe connected by a tube. Origin = left end of barrel. */
 /** Horizontal gas syringe connected by a tube. Origin = left end of barrel. */
 export function GasSyringe({ x, y, volume, max = 100, length = 220, label }: { x: number; y: number; volume: number; max?: number; length?: number; label?: string }) {
   const f = Math.max(0, Math.min(1, volume / max));
@@ -189,6 +198,7 @@ export function Tube({ d }: { d: string }) {
   return <path d={d} fill="none" stroke="#7B93AD" strokeWidth="5" strokeLinecap="round" opacity="0.8" />;
 }
 
+/** HTML readout card shown beside a simulation. */
 /** HTML readout card shown beside a simulation. */
 export function Readout({ label, value, unit, tone = '#0B2545', big }: { label: string; value: string; unit?: string; tone?: string; big?: boolean }) {
   return (
