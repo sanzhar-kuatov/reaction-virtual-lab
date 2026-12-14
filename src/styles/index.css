@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-canvas text-ink antialiased; font-feature-settings: 'cv11', 'ss01'; }
+  h1, h2, h3, h4 { @apply text-navy tracking-tight; }
+  :focus-visible { outline: 3px solid #0E9F8E; outline-offset: 2px; border-radius: 6px; }
+  ::selection { background: #C6EDE8; }
+  input[type='range'] { accent-color: #0E9F8E; }
+}
+
+@layer components {
+  .card { @apply bg-white rounded-card shadow-card border border-line/70; }
+  .label { @apply block text-sm font-semibold text-navy mb-1.5; }
+  .hint { @apply text-xs text-ink-mute; }
+  .input {
+    @apply w-full rounded-lg border border-line bg-white px-3 py-2 text-[15px] text-ink placeholder:text-slate-400
+      focus:border-teal focus:ring-2 focus:ring-teal/25 focus:outline-none disabled:bg-slate-50 disabled:text-ink-soft;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+  .eyebrow { @apply text-[11px] font-bold uppercase tracking-[0.14em]; }
+  .prose-kk p { @apply leading-relaxed; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+@keyframes rise { from { transform: translateY(0); opacity: 0.9; } to { transform: translateY(-120px); opacity: 0; } }
+@keyframes flicker { 0%,100% { transform: scale(1) translateY(0); opacity: .95; } 50% { transform: scale(1.08,.92) translateY(1px); opacity: .8; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.animate-fade-up { animation: fadeUp .35s ease-out both; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.animate-fade-in { animation: fadeIn .4s ease-out both; }
+
+/* Print: reports */
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body { background: #fff !important; }
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
+  .card { box-shadow: none !important; border-color: #ccc !important; break-inside: avoid; }
+  a { color: inherit; text-decoration: none; }
+}
+.print-only { display: none; }
