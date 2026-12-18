@@ -2,6 +2,7 @@ import { KeyRound, LockKeyhole, ShieldCheck } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useApp, type LoginResult } from '@/app/AppContext';
 import { Button, Card, TextInput } from '@/components/ui';
+import { CLOUD } from '@/cloud/config';
 import { MIN_PASSWORD_LENGTH, passwordProblem } from '@/lib/teacherAuth';
 import { tr } from '@/i18n';
 
@@ -19,7 +20,6 @@ const failText = (r: LoginResult, what: 'password' | 'code') => {
 const problemText = (p: string | null) =>
   p === 'short' ? tr("Құпиясөз кемінде {0} таңбадан тұруы керек.", MIN_PASSWORD_LENGTH) : p === 'mismatch' ? tr("Құпиясөздер сәйкес келмейді.") : '';
 
-/** Shows the one-time recovery code; the session starts only after the teacher confirms saving it. */
 /** Shows the one-time recovery code; the session starts only after the teacher confirms saving it. */
 export function RecoveryCodeCard({ code, onDone, doneLabel = tr("Кодты сақтадым — кабинетке кіру") }: { code: string; onDone: () => void; doneLabel?: string }) {
   const [saved, setSaved] = useState(false);
@@ -42,7 +42,58 @@ export function RecoveryCodeCard({ code, onDone, doneLabel = tr("Кодты са
   );
 }
 
+/** Server mode: one teacher account (login + password) that works from any device. */
+function CloudTeacherLogin() {
+  const { cloudLogin } = useApp();
+  const [login, setLogin] = useState('');
+  const [pw, setPw] = useState('');
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setErr('');
+    try {
+      const r = await cloudLogin(login, pw);
+      if (r.ok) return;
+      setPw('');
+      setErr(
+        r.reason === 'notTeacher' ? tr("Бұл тіркелгіге мұғалім кабинетіне кіру рұқсаты жоқ.")
+          : r.reason === 'locked' ? tr("Тым көп әрекет. Бірнеше минуттан кейін қайталап көріңіз.")
+            : r.reason === 'network' ? tr("Серверге қосылу мүмкін болмады. Интернетті тексеріңіз.")
+              : tr("Логин немесе құпиясөз қате."),
+      );
+    } catch {
+      setErr(tr("Серверге қосылу мүмкін болмады. Интернетті тексеріңіз."));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="mx-auto max-w-lg px-4 py-16">
+      <Card className="p-6">
+        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-navy text-white"><LockKeyhole size={26} /></div>
+        <h1 className="text-2xl font-bold">{tr("Мұғалім кабинеті")}</h1>
+        <p className="mt-2 text-sm text-ink-soft">{tr("Мұғалімнің логині мен құпиясөзін енгізіңіз. Кабинет кез келген құрылғыдан ашылады; сынып деректері серверде сақталады.")}</p>
+        <form className="mt-5 space-y-3" onSubmit={submit}>
+          <TextInput label={tr("Логин")} value={login} onChange={(e) => setLogin(e.target.value)} autoComplete="username" autoCapitalize="none" spellCheck={false} autoFocus data-testid="teacher-login" />
+          <TextInput label={tr("Құпиясөз")} type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" data-testid="teacher-password" />
+          {err && <p role="alert" className="text-sm font-medium text-red-700">{err}</p>}
+          <Button type="submit" variant="primary" size="lg" className="w-full" disabled={busy || !login.trim() || !pw} data-testid="enter-teacher">{busy ? tr("Тексерілуде…") : tr("Кіру")}</Button>
+        </form>
+        <p className="mt-5 rounded-lg bg-slate-50 px-3 py-2 text-xs text-ink-soft">
+          {tr("Құпиясөз ұмытылса, оны жобаны орнатқан адам серверде қайта орнатады (README, «Supabase» бөлімі). Ортақ компьютерде жұмыс соңында «Режимнен шығу» батырмасын басыңыз; бетті жапқанда немесе 30 минут әрекетсіз болғанда кабинет өзі жабылады.")}
+        </p>
+      </Card>
+    </div>
+  );
+}
+
 export function TeacherGate() {
+  return CLOUD ? <CloudTeacherLogin /> : <LocalTeacherGate />;
+}
+
+function LocalTeacherGate() {
   const { ready, settings, setupTeacher, loginTeacher, recoverTeacher, confirmRecoverySaved } = useApp();
   const [mode, setMode] = useState<Mode>('login');
   const [pw, setPw] = useState('');

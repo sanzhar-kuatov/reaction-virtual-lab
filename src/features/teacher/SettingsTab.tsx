@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { useApp } from '@/app/AppContext';
 import { Button, Card, TextInput, useToast } from '@/components/ui';
 import { store } from '@/data/store';
+import { CLOUD } from '@/cloud/config';
 import { MIN_PASSWORD_LENGTH, passwordProblem } from '@/lib/teacherAuth';
 import { RecoveryCodeCard } from './TeacherGate';
 import { tr } from '@/i18n';
 
 export function SettingsTab() {
-  const { settings, changeTeacherPassword } = useApp();
+  const { settings, changeTeacherPassword, changeCloudPassword, teacherLoginName } = useApp();
   const toast = useToast();
   const [cur, setCur] = useState('');
   const [pw, setPw] = useState('');
@@ -20,6 +21,17 @@ export function SettingsTab() {
     const p = passwordProblem(pw, pw2);
     if (p) return setErr(p === 'short' ? tr("Құпиясөз кемінде {0} таңбадан тұруы керек.", MIN_PASSWORD_LENGTH) : tr("Құпиясөздер сәйкес келмейді."));
     setBusy(true);
+    if (CLOUD) {
+      const r = await changeCloudPassword(cur, pw).catch(() => ({ ok: false as const, reason: 'network' as const }));
+      setBusy(false);
+      if (!r.ok) return setErr(r.reason === 'wrong' ? tr("Қазіргі құпиясөз қате.") : tr("Серверге қосылу мүмкін болмады. Интернетті тексеріңіз."));
+      setErr('');
+      setCur('');
+      setPw('');
+      setPw2('');
+      toast(tr("Құпиясөз өзгертілді"));
+      return;
+    }
     const r = await changeTeacherPassword(cur, pw);
     setBusy(false);
     if (!r.ok) return setErr(tr("Қазіргі құпиясөз қате."));
@@ -49,7 +61,11 @@ export function SettingsTab() {
           </div>
         ) : (
           <>
-            <p className="mt-1 text-sm text-ink-soft">{tr("Кабинет құпиясөзсіз ашылмайды. Әрекетсіз 30 минуттан кейін немесе бетті жапқанда кабинеттен автоматты түрде шығасыз. Құпиясөзді өзгерткенде жаңа қалпына келтіру коды беріледі.")}</p>
+            {CLOUD ? (
+              <p className="mt-1 text-sm text-ink-soft">{tr("Логин: {0}. Бұл құпиясөз кез келген құрылғыдан кіру үшін қолданылады. Әрекетсіз 30 минуттан кейін немесе бетті жапқанда кабинеттен автоматты түрде шығасыз.", teacherLoginName || '…')}</p>
+            ) : (
+              <p className="mt-1 text-sm text-ink-soft">{tr("Кабинет құпиясөзсіз ашылмайды. Әрекетсіз 30 минуттан кейін немесе бетті жапқанда кабинеттен автоматты түрде шығасыз. Құпиясөзді өзгерткенде жаңа қалпына келтіру коды беріледі.")}</p>
+            )}
             <form className="mt-3 space-y-2" onSubmit={(e) => { e.preventDefault(); void change(); }}>
               <TextInput label={tr("Қазіргі құпиясөз")} type="password" value={cur} onChange={(e) => setCur(e.target.value)} autoComplete="current-password" />
               <TextInput label={tr("Жаңа құпиясөз")} type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" hint={tr("Кемінде {0} таңба", MIN_PASSWORD_LENGTH)} />

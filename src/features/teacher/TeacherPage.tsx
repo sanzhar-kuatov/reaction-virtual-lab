@@ -1,7 +1,9 @@
-import { BarChart3, ClipboardCheck, Database, Grid2x2, KeyRound, LayoutDashboard, LogOut, Settings2, Users } from 'lucide-react';
+import { BarChart3, ClipboardCheck, Cloud, Database, Grid2x2, KeyRound, LayoutDashboard, LogOut, RefreshCw, Settings2, Users } from 'lucide-react';
 import { useState } from 'react';
 import { useApp } from '@/app/AppContext';
-import { Button, PageHeader, Tabs } from '@/components/ui';
+import { TEACHER_CLOUD } from '@/cloud/config';
+import { CloudTeacherStore } from '@/cloud/teacherStore';
+import { Button, PageHeader, Tabs, useToast } from '@/components/ui';
 import { store, useLive } from '@/data/store';
 import { AssessTab } from './AssessTab';
 import { DataTab } from './DataTab';
@@ -12,12 +14,30 @@ import { OverviewTab } from './OverviewTab';
 import { SettingsTab } from './SettingsTab';
 import { StudentsTab } from './StudentsTab';
 import { TeacherGate } from './TeacherGate';
-import { tr } from '@/i18n';
+import { LOCALE, tr } from '@/i18n';
 
 type Tab = 'overview' | 'students' | 'matrix' | 'assess' | 'keys' | 'monitoring' | 'data' | 'settings';
 
 export function TeacherPage() {
-  const { teacherMode, exitTeacherMode } = useApp();
+  const { teacherMode, exitTeacherMode, teacherLoginName } = useApp();
+  const toast = useToast();
+  const [refreshing, setRefreshing] = useState(false);
+  const [, setTick] = useState(0);
+  const cloud = TEACHER_CLOUD && store instanceof CloudTeacherStore ? store : null;
+  const refresh = async () => {
+    if (!cloud) return;
+    setRefreshing(true);
+    try {
+      await cloud.load();
+      toast(tr("Деректер жаңартылды"));
+    } catch (e) {
+      cloud.loadError = e instanceof Error ? e.message : String(e);
+      toast(tr("Серверге қосылу мүмкін болмады"), 'error');
+    } finally {
+      setRefreshing(false);
+      setTick((x) => x + 1);
+    }
+  };
   const [tab, setTab] = useState<Tab>('overview');
   const [demoPref, setDemoPref] = useState<boolean | null>(null);
   const data = useLive(async () => ({
@@ -35,6 +55,15 @@ export function TeacherPage() {
   return (
     <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6">
       <PageHeader eyebrow={tr("Мұғалім режимі")} title={tr("Мұғалім кабинеті")} text={tr("Сынып диагностикасы, бағалау және деректерді басқару. Статистика тек тіркелген нәтижелерден есептеледі.")} actions={<Button variant="secondary" onClick={exitTeacherMode} icon={<LogOut size={16} />}>{tr("Режимнен шығу")}</Button>} />
+      {cloud && (
+        <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-line bg-white px-4 py-2.5 text-sm" role="status">
+          <Cloud size={18} className="text-teal-700" aria-hidden />
+          <span>{tr("Сервер · логин:")} <strong>{teacherLoginName || '…'}</strong></span>
+          <span className="text-ink-mute">{cloud.loadedAt ? tr("Жаңартылды: {0}", new Date(cloud.loadedAt).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' })) : ''}</span>
+          <Button size="sm" variant="secondary" className="ml-auto" icon={<RefreshCw size={15} className={refreshing ? 'animate-spin' : ''} />} disabled={refreshing} onClick={refresh} data-testid="cloud-refresh">{tr("Жаңарту")}</Button>
+          {cloud.loadError && <p className="w-full font-medium text-red-700" role="alert">{tr("Деректерді серверден жүктеу мүмкін болмады. Интернетті тексеріп, «Жаңарту» батырмасын басыңыз.")}</p>}
+        </div>
+      )}
       {hasDemo && (
         <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm text-amber-900" role="note">
           <strong>{tr("Демонстрациялық деректер жүктелген.")}</strong> {tr("Олар ойдан шығарылған оқушылар мен жауаптар — нақты нәтиже емес. Статистикада оларды сүзгі арқылы қосуға не алып тастауға болады; «Деректер» бөлімінде толық жоюға болады.")}

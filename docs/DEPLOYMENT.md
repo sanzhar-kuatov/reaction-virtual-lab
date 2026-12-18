@@ -60,3 +60,12 @@ Opening `dist/index.html` directly from disk (`file://`) is **not** supported. B
 - Open the site, create a test profile, run №2, and check «Мұғалім кабинеті».
 - Turn the network off (DevTools → Network → Offline) and reload: the app should still open.
 - **Data is stored per browser and per site address.** Moving to a new address (for example from Netlify to GitHub Pages) starts with empty data. Export JSON from the old address first (Мұғалім кабинеті → Деректер), then import it at the new one.
+
+## Server mode (optional)
+
+To run with one teacher login for all devices and automatic upload of students' work, add two environment variables to the host (Vercel → Settings → Environment Variables), then redeploy:
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_ANON_KEY`
+
+Full steps, including creating the database and the teacher account: [SUPABASE_SETUP.md](SUPABASE_SETUP.md). Without these variables the site runs in local mode.

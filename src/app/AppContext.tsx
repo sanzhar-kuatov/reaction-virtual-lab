@@ -1,9 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { store, useLive } from '@/data/store';
 import { DEFAULT_SETTINGS, type Settings, type StudentProfile } from '@/data/types';
+import { CLOUD, emailToLogin, loginToEmail, supabase, TEACHER_CLOUD, TEACHER_FLAG } from '@/cloud/config';
 import { createAuth, LOCK_MS, MAX_FAILED, SESSION_IDLE_MS, verifyPassword, verifyRecovery } from '@/lib/teacherAuth';
 
-export type LoginResult = { ok: true } | { ok: false; reason: 'wrong' | 'locked' | 'noAuth'; lockedUntil?: string | null; left?: number };
+export type LoginResult = { ok: true } | { ok: false; reason: 'wrong' | 'locked' | 'noAuth' | 'network' | 'notTeacher'; lockedUntil?: string | null; left?: number };
 
 interface AppState {
   settings: Settings;
@@ -22,6 +23,12 @@ interface AppState {
   /** Starts the session after the teacher has seen the recovery code. */
   confirmRecoverySaved: () => void;
   exitTeacherMode: () => void;
+  /** Server mode: signs in with login + password; on success the page reloads as the teacher. */
+  cloudLogin: (login: string, password: string) => Promise<LoginResult>;
+  /** Server mode: checks the current password, then sets a new one. */
+  changeCloudPassword: (current: string, next: string) => Promise<LoginResult>;
+  /** Server mode: the signed-in teacher's login. */
+  teacherLoginName: string;
   profileDialogOpen: boolean;
   openProfileDialog: (open?: boolean) => void;
 }
@@ -42,7 +49,11 @@ const writeSession = () => sessionStorage.setItem(SESSION_KEY, JSON.stringify({ 
 export function AppProvider({ children }: { children: ReactNode }) {
   const settings = useLive(() => store.getSettings(), []);
   const students = useLive(() => store.listStudents(), []);
-  const [teacherMode, setTeacherMode] = useState(readSession);
+  const [teacherMode, setTeacherMode] = useState(() => (CLOUD ? TEACHER_CLOUD : readSession()));
+  const [cloudName, setCloudName] = useState('');
+  useEffect(() => {
+    if (TEACHER_CLOUD) void supabase().auth.getUser().then(({ data }) => setCloudName(emailToLogin(data.user?.email)));
+  }, []);
   const [profileDialogOpen, setProfileDialogOpen] = useState(false);
   const verified = useRef(false);
 
@@ -59,6 +70,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
   const exitTeacherMode = useCallback(() => {
     sessionStorage.removeItem(SESSION_KEY);
+    if (TEACHER_CLOUD) {
+      // Drop the server session and the in-memory class data: reload into the normal view.
+      sessionStorage.removeItem(TEACHER_FLAG);
+      void supabase().auth.signOut({ scope: 'local' }).finally(() => location.reload());
+      return;
+    }
     verified.current = false;
     setTeacherMode(false);
   }, []);
@@ -142,6 +159,38 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return { ok: true as const, recoveryCode };
   }, []);
 
+  const cloudLogin = useCallback(async (login: string, password: string): Promise<LoginResult> => {
+    const sb = supabase();
+    const { error } = await sb.auth.signInWithPassword({ email: loginToEmail(login), password });
+    if (error) {
+      const status = (error as { status?: number }).status;
+      if (status === 429) return { ok: false, reason: 'locked' };
+      if (!status || status >= 500) return { ok: false, reason: 'network' };
+      return { ok: false, reason: 'wrong' };
+    }
+    const r = await sb.rpc('is_teacher');
+    if (r.error || r.data !== true) {
+      await sb.auth.signOut({ scope: 'local' });
+      return { ok: false, reason: r.error ? 'network' : 'notTeacher' };
+    }
+    sessionStorage.setItem(TEACHER_FLAG, '1');
+    writeSession();
+    location.reload();
+    return { ok: true };
+  }, []);
+
+  const changeCloudPassword = useCallback(async (current: string, next: string): Promise<LoginResult> => {
+    const sb = supabase();
+    const { data } = await sb.auth.getUser();
+    const email = data.user?.email;
+    if (!email) return { ok: false, reason: 'network' };
+    const check = await sb.auth.signInWithPassword({ email, password: current });
+    if (check.error) return { ok: false, reason: (check.error as { status?: number }).status === 400 ? 'wrong' : 'network' };
+    const upd = await sb.auth.updateUser({ password: next });
+    if (upd.error) return { ok: false, reason: 'network' };
+    return { ok: true };
+  }, []);
+
   const confirmRecoverySaved = useCallback(() => {
     if (verified.current) start();
   }, [start]);
@@ -159,6 +208,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     changeTeacherPassword,
     confirmRecoverySaved,
     exitTeacherMode,
+    cloudLogin,
+    changeCloudPassword,
+    teacherLoginName: cloudName,
     profileDialogOpen,
     openProfileDialog: (open = true) => setProfileDialogOpen(open),
   };

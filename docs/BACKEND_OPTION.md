@@ -1,12 +1,16 @@
-# Optional backend (not built)
+# Backend
 
-The current version stores all data **locally in the browser (IndexedDB)**. This is the right choice for a festival demo, for a single classroom computer, and for students who send their results to the teacher as JSON files. It is **not** a multi-user system:
+**Implemented:** server mode with Supabase. Setup: [SUPABASE_SETUP.md](SUPABASE_SETUP.md). Schema and security rules: [`supabase/schema.sql`](../supabase/schema.sql).
 
-- There are no user accounts. Anyone using the same browser profile can open every student profile.
-- The teacher area has a local password (PBKDF2 hash, recovery code, lockout after wrong attempts). It keeps students out in the classroom, but it is not server-side security: the data is unencrypted in the browser, and someone with developer tools or who clears the site data can get around it.
-- Data from different devices is combined only by exporting and importing JSON files.
+How it maps onto the app:
 
-If the school wants a shared class space (each student on their own device, the teacher sees results live), a backend is needed. The code is prepared for this: every read and write goes through the `DataStore` interface (`src/data/DataStore.ts`). The current implementation is `DexieStore`.
+- Every read and write already went through the `DataStore` interface (`src/data/DataStore.ts`). Server mode adds two implementations, chosen once at start-up in `src/data/store.ts`:
+  - `CloudTeacherStore` (`src/cloud/teacherStore.ts`): the signed-in teacher. It loads the server data into an **in-memory** database and writes each change to the server first.
+  - `SyncingLocalStore` (`src/cloud/studentSync.ts`): student devices. Work is stored locally (offline-first) and queued. The queue is sent through the `student_*` Postgres functions, which accept only the student's own records, keep a locked prediction locked, and never return other students' data.
+- Teacher login: Supabase Auth with a single account created by `scripts/create-teacher.mjs`. Row-level security grants table access only to users in `public.teachers`.
+- Students: name + class code (`student_join`). Each device gets its own token. No e-mail or password for children.
+
+The original design notes follow. They describe a fuller version, with several teachers and per-student logins, that was not needed.
 
 ## Recommended design
 

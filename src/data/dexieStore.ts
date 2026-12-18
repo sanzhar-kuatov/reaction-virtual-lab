@@ -1,4 +1,4 @@
-import Dexie, { type Table } from 'dexie';
+import Dexie, { type DexieOptions, type Table } from 'dexie';
 import type { DataStore } from './DataStore';
 import { LockedPredictionError } from './DataStore';
 import {
@@ -17,8 +17,8 @@ class LabDB extends Dexie {
   scenarios!: Table<CustomScenario, string>;
   settings!: Table<Settings, string>;
 
-  constructor(name: string) {
-    super(name);
+  constructor(name: string, options?: DexieOptions) {
+    super(name, options);
     this.version(1).stores({
       students: 'id, name, classGroup, isDemo',
       attempts: 'id, studentId, experimentId, [studentId+experimentId], isDemo, updatedAt',
@@ -35,8 +35,9 @@ const predictionKey = (a: Attempt) =>
 export class DexieStore implements DataStore {
   readonly db: LabDB;
 
-  constructor(name = 'reaction-lab') {
-    this.db = new LabDB(name);
+  /** `options` lets the database run elsewhere than the browser's IndexedDB (e.g. in memory). */
+  constructor(name = 'reaction-lab', options?: DexieOptions) {
+    this.db = new LabDB(name, options);
   }
 
   listStudents() {

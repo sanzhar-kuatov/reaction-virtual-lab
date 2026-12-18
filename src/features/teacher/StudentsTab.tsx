@@ -9,6 +9,8 @@ import { store } from '@/data/store';
 import { quadrantOf } from '@/lib/diagnostics';
 import { QUADRANTS } from '@/content/methodology';
 import { classesOf, type TeacherData } from './types';
+import { TEACHER_CLOUD } from '@/cloud/config';
+import { ClassesCard } from './ClassesCard';
 import { tr } from '@/i18n';
 
 export function StudentsTab({ students, attempts }: TeacherData) {
@@ -39,16 +41,17 @@ export function StudentsTab({ students, attempts }: TeacherData) {
 
   return (
     <div className="space-y-4">
-      <Card className="p-4">
+      {TEACHER_CLOUD && <ClassesCard students={students} />}
+      {!TEACHER_CLOUD && <Card className="p-4">
         <form className="grid gap-3 sm:grid-cols-[1fr_200px_auto] sm:items-end" onSubmit={(e) => { e.preventDefault(); void add(); }}>
           <TextInput label={tr("Жаңа оқушы: аты-жөні")} value={name} onChange={(e) => setName(e.target.value)} />
           <TextInput label={tr("Сынып")} value={group} onChange={(e) => setGroup(e.target.value)} placeholder={tr("8 «А»")} />
           <Button type="submit" variant="teal" icon={<UserPlus size={18} />}>{tr("Қосу")}</Button>
         </form>
-      </Card>
+      </Card>}
       {classesOf(students).length > 0 && <Segmented label={tr("Сынып сүзгісі")} value={cls} onChange={setCls} options={[{ value: 'all', label: tr("Барлық сынып") }, ...classesOf(students).map((c) => ({ value: c, label: c }))]} />}
       {list.length === 0 ? (
-        <EmptyState title={tr("Оқушы жоқ")} text={tr("Оқушылар өз профилін осы құрылғыда құрады немесе олардың нәтижелерін «Деректер» бөлімінде импорттауға болады.")} />
+        <EmptyState title={tr("Оқушы жоқ")} text={TEACHER_CLOUD ? tr("Оқушылар өз құрылғысында сынып кодымен қосылғанда осында пайда болады.") : tr("Оқушылар өз профилін осы құрылғыда құрады немесе олардың нәтижелерін «Деректер» бөлімінде импорттауға болады.")} />
       ) : (
         list.map((s) => {
           const mine = attempts.filter((a) => a.studentId === s.id);

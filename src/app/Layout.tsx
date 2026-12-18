@@ -2,7 +2,8 @@ import { CircleUserRound, FlaskConical, GraduationCap, Menu, Presentation, WifiO
 import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, Link, Outlet, useLocation } from 'react-router-dom';
 import { useRegisterSW } from 'virtual:pwa-register/react';
-import { Button, cx } from '@/components/ui';
+import { Button, cx, useToast } from '@/components/ui';
+import { CloudError } from '@/cloud/config';
 import { Logo } from '@/components/Logo';
 import { useApp } from './AppContext';
 import { ProfileDialog } from './ProfileDialog';
@@ -58,6 +59,15 @@ export function Layout({ children }: { children?: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const online = useOnline();
   const loc = useLocation();
+  const toast = useToast();
+  // Teacher in server mode: a change the server refused (e.g. no internet) must not fail silently.
+  useEffect(() => {
+    const onReject = (e: PromiseRejectionEvent) => {
+      if (e.reason instanceof CloudError) toast(tr("Өзгеріс серверге сақталмады. Интернетті тексеріп, қайталап көріңіз."), 'error');
+    };
+    window.addEventListener('unhandledrejection', onReject);
+    return () => window.removeEventListener('unhandledrejection', onReject);
+  }, [toast]);
   useEffect(() => { setMenuOpen(false); }, [loc.pathname]);
   useEffect(() => { window.scrollTo(0, 0); }, [loc.pathname]);
 

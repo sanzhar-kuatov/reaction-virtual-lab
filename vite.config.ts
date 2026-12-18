@@ -41,6 +41,7 @@ export default defineConfig({
           react: ['react', 'react-dom', 'react-router-dom'],
           charts: ['recharts'],
           data: ['dexie', 'zod'],
+          cloud: ['@supabase/supabase-js', 'fake-indexeddb'],
         },
       },
     },

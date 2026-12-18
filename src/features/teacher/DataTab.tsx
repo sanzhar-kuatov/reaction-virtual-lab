@@ -7,6 +7,7 @@ import { store } from '@/data/store';
 import { attemptsCsv } from '@/lib/csv';
 import { applyImport, buildExport, downloadText, fileStamp, parseImport, type ImportSummary } from '@/lib/exchange';
 import type { TeacherData } from './types';
+import { TEACHER_CLOUD } from '@/cloud/config';
 import { LOCALE, tr } from '@/i18n';
 
 export function DataTab({ students, attempts, assessments }: TeacherData) {
@@ -49,7 +50,7 @@ export function DataTab({ students, attempts, assessments }: TeacherData) {
     <div className="grid gap-5 lg:grid-cols-2">
       <Card className="p-5">
         <h2 className="text-lg font-bold">{tr("Экспорт")}</h2>
-        <p className="mt-1 text-sm text-ink-soft">{tr("Деректер тек осы браузерде сақталады. Браузер деректерін тазаласа, нәтижелер жоғалады — тұрақты резервтік көшірме жасаңыз.")}</p>
+        <p className="mt-1 text-sm text-ink-soft">{TEACHER_CLOUD ? tr("Деректер серверде сақталады. Қосымша қауіпсіздік үшін мезгіл-мезгіл JSON көшірме жасап, оны сенімді жерде сақтаңыз.") : tr("Деректер тек осы браузерде сақталады. Браузер деректерін тазаласа, нәтижелер жоғалады — тұрақты резервтік көшірме жасаңыз.")}</p>
         <p className="mt-2 text-xs text-ink-mute">{tr("Соңғы резервтік көшірме:")} {settings.lastBackupAt ? new Date(settings.lastBackupAt).toLocaleString(LOCALE) : tr("жасалмаған")}</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Button onClick={() => exportAll(false)} icon={<Download size={17} />} disabled={!students.some((s) => !s.isDemo)}>{tr("Толық JSON көшірме")}</Button>
@@ -60,7 +61,7 @@ export function DataTab({ students, attempts, assessments }: TeacherData) {
       </Card>
       <Card className="p-5">
         <h2 className="text-lg font-bold">{tr("Импорт (сыныптың нәтижелерін жинау)")}</h2>
-        <p className="mt-1 text-sm text-ink-soft">{tr("Оқушылар «Менің нәтижелерім» бөлімінен экспорттаған JSON файлдарын бір мезетте бірнешеуін таңдауға болады. Бар деректер өшірілмейді, бекітілген болжамдар өзгертілмейді.")}</p>
+        <p className="mt-1 text-sm text-ink-soft">{tr("Оқушылар «Менің нәтижелерім» бөлімінен экспорттаған JSON файлдарын бір мезетте бірнешеуін таңдауға болады. Бар деректер өшірілмейді, бекітілген болжамдар өзгертілмейді.")}{TEACHER_CLOUD && <> {tr("Импортталған деректер серверге жазылады — бұрынғы құрылғылардағы нәтижелерді осылай көшіруге болады.")}</>}</p>
         <input ref={fileRef} type="file" accept="application/json,.json" multiple className="sr-only" id="import-file" aria-label={tr("JSON файлдарды импорттау")} onChange={(e) => onFiles(e.target.files)} data-testid="import-input" />
         <Button className="mt-3" variant="teal" disabled={busy} onClick={() => fileRef.current?.click()} icon={<FileUp size={17} />}>{busy ? tr("Импортталуда…") : tr("JSON файлдарды таңдау")}</Button>
         {report.length > 0 && (
@@ -74,17 +75,21 @@ export function DataTab({ students, attempts, assessments }: TeacherData) {
         <p className="mt-1 text-sm text-ink-soft">{tr("Кабинеттің мүмкіндіктерін көрсету үшін ойдан шығарылған 12 оқушының жауаптары. Олар барлық жерде «демо» деп белгіленеді және нақты нәтиже ретінде көрсетілмейді.")}</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Button variant="secondary" disabled={hasDemo || busy} icon={<Database size={17} />} onClick={async () => { setBusy(true); try { await seedDemo(store); toast(tr("Демонстрациялық деректер жүктелді")); } catch { toast(tr("Демо деректерді жүктеу мүмкін болмады"), 'error'); } finally { setBusy(false); } }}>{tr("Демо деректерді жүктеу")}</Button>
-          <Button variant="secondary" disabled={!hasDemo || busy} icon={<Trash2 size={17} />} onClick={async () => { if (await confirm({ title: tr("Демо деректерді жою"), text: tr("Тек «демо» белгісі бар оқушылар мен нәтижелер жойылады. Нақты деректерге әсер етпейді."), confirmLabel: tr("Жою"), danger: true })) { await store.clearDemo(); toast(tr("Демо деректер жойылды")); } }}>{tr("Демо деректерді жою")}</Button>
+          <Button variant="secondary" disabled={!hasDemo || busy} icon={<Trash2 size={17} />} onClick={async () => { if (await confirm({ title: tr("Демо деректерді жою"), text: tr("Тек «демо» белгісі бар оқушылар мен нәтижелер жойылады. Нақты деректерге әсер етпейді."), confirmLabel: tr("Жою"), danger: true })) { try { await store.clearDemo(); toast(tr("Демо деректер жойылды")); } catch { toast(tr("Серверге қосылу мүмкін болмады"), 'error'); } } }}>{tr("Демо деректерді жою")}</Button>
         </div>
       </Card>
       <Card className="border-red-200 p-5">
         <h2 className="text-lg font-bold text-red-800">{tr("Барлық деректерді жою")}</h2>
-        <p className="mt-1 text-sm text-ink-soft">{tr("Осы құрылғыдағы барлық оқушы, зерттеу, баға және сценарий біржола жойылады.")}</p>
+        <p className="mt-1 text-sm text-ink-soft">{TEACHER_CLOUD ? tr("Сервердегі барлық оқушы, зерттеу, баға және сценарий біржола жойылады. Сыныптар мен кодтар сақталады.") : tr("Осы құрылғыдағы барлық оқушы, зерттеу, баға және сценарий біржола жойылады.")}</p>
         <Button className="mt-3" variant="danger" icon={<Trash2 size={17} />} onClick={async () => {
           if (!(await confirm({ title: tr("Барлық деректерді жою?"), text: tr("Бұл әрекетті қайтару мүмкін емес. Алдымен JSON резервтік көшірме жасаңыз."), confirmLabel: tr("Иә, жалғастыру"), danger: true }))) return;
           if (!(await confirm({ title: tr("Соңғы растау"), text: tr("{0} оқушы және {1} зерттеу жойылады. Шынымен жою керек пе?", students.length, attempts.length), confirmLabel: tr("Біржола жою"), danger: true }))) return;
-          await store.clearAll();
-          toast(tr("Барлық деректер жойылды"));
+          try {
+            await store.clearAll();
+            toast(tr("Барлық деректер жойылды"));
+          } catch {
+            toast(tr("Серверге қосылу мүмкін болмады"), 'error');
+          }
         }}>{tr("Барлығын жою")}</Button>
       </Card>
     </div>
