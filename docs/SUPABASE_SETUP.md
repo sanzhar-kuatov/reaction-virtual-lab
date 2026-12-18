@@ -2,7 +2,7 @@
 
 Server mode gives you:
 
-- **One teacher account** (login + password) that opens Мұғалім кабинеті **from any device**. Class data is kept on the server, never in the teacher's browser storage.
+- **Teacher accounts with a username and password** that open Мұғалім кабинеті **from any device**. Nobody can register on the site. **You (the admin) create your own account with a script**, then add every other teacher yourself in Мұғалім кабинеті → **Мұғалімдер**. All teachers see the school's shared data. Class data is kept on the server, never in a teacher's browser storage.
 - **Students join with their name and a class code.** Their work is saved on their own device first, so it still works offline, and it is uploaded automatically. Grades and comments come back to them.
 - **Students cannot open the teacher area or read anyone's data**, even with the browser's developer tools. The server checks every request (Postgres row-level security).
 
@@ -26,9 +26,9 @@ It takes about 15 minutes. You need a free Supabase account and access to your V
 
 ## 3. Turn off public sign-ups (recommended)
 
-**Authentication → Sign In / Providers**: switch off **Allow new users to sign up**. The teacher account is created by the script in step 5, so nobody needs to sign up on the site.
+**Authentication → Sign In / Providers**: switch off **Allow new users to sign up**. Teacher accounts are created only by you (step 5 and Мұғалімдер), so nobody needs to sign up.
 
-Even with sign-ups left on, a stranger who registers gets no access: only the account listed in the `teachers` table can read data.
+Even with sign-ups left on, a stranger who registers gets no access: only accounts listed in the `teachers` table can read data, and only the admin can add to it.
 
 ## 4. Connect the website (Vercel)
 
@@ -42,40 +42,50 @@ Even with sign-ups left on, a stranger who registers gets no access: only the ac
    | `VITE_SUPABASE_URL` | the Project URL |
    | `VITE_SUPABASE_ANON_KEY` | the publishable / anon key |
 
-3. **Redeploy**: Deployments → the latest deployment → ⋯ → **Redeploy**. The settings are built into the site, so they apply only after a new build.
+3. Add two more variables. These are **server-only**: they are used by the small server function `api/teachers.js`, which lets the admin create teacher accounts. Mark them **Sensitive**, and **do not** give them a `VITE_` prefix, because a `VITE_` variable would be published inside the website:
+
+   | Name | Value |
+   |---|---|
+   | `SUPABASE_URL` | the Project URL (same as above) |
+   | `SUPABASE_SERVICE_ROLE_KEY` | the **secret** key (`sb_secret_…`), or the legacy **service_role** key |
+
+   The function only works for a signed-in admin. The browser never sees this key.
+4. **Redeploy**: Deployments → the latest deployment → ⋯ → **Redeploy**. The settings take effect only after a new build.
 
 For local development, put the same two lines in a file called `.env.local` (see `.env.example`). It is ignored by git.
 
-## 5. Create the teacher account
+## 5. Create your admin account
 
-This runs on your own computer, from the project folder. It needs the **secret** key: in Supabase **Project Settings → API Keys**, the **secret** key (`sb_secret_…`), or the legacy **service_role** key.
+This runs once, on your own computer, from the project folder. It needs the same **secret** key.
 
-> ⚠️ The secret key can read and change everything. Never put it in Vercel, in a `VITE_` variable, in a file in the repository, or in a chat. Use it only in the terminal command below.
+> ⚠️ The secret key can read and change everything. It belongs only in the server-only Vercel variable above and in this terminal command. Never put it in a `VITE_` variable, in a file in the repository, or in a chat.
 
 Windows PowerShell:
 
 ```powershell
 $env:SUPABASE_URL = "https://abcd1234.supabase.co"
 $env:SUPABASE_SERVICE_ROLE_KEY = "sb_secret_..."
-node scripts/create-teacher.mjs saltanat
+node scripts/create-teacher.mjs sanzhar
 ```
 
 macOS / Linux / Git Bash:
 
 ```bash
-SUPABASE_URL=https://abcd1234.supabase.co SUPABASE_SERVICE_ROLE_KEY=sb_secret_... node scripts/create-teacher.mjs saltanat
+SUPABASE_URL=https://abcd1234.supabase.co SUPABASE_SERVICE_ROLE_KEY=sb_secret_... node scripts/create-teacher.mjs sanzhar
 ```
 
-Replace `saltanat` with the login you want: Latin letters, digits, `.`, `-`, `_`. The script asks for the password twice (at least 8 characters). It is not shown while you type.
+`sanzhar` is your username: Latin letters, digits, `.`, `-`, `_`. The script asks for the password twice (at least 8 characters). It is not shown while you type. The account it creates is the **admin**.
 
-Then open the site → **Мұғалім кабинеті** and sign in with that login and password.
+Then open the site → **Мұғалім кабинеті** and sign in with that username and password.
 
-### Forgotten password, or a different teacher
+### Adding teachers
 
-- **Reset the password**: run the same command with the same login. It sets a new password.
-- **Hand the cabinet to another login**: run it with the new login and add `--replace`. The old login is deleted. Students' data stays.
-- Only one teacher account can exist. The script refuses to create a second one unless `--replace` is given.
-- The teacher can also change the password while signed in: Мұғалім кабинеті → Баптаулар.
+Signed in as admin: Мұғалім кабинеті → **Мұғалімдер** → **Жаңа мұғалім**. Enter a username (e.g. `saltanat`) and a first password, click **Тіркелгі құру**, then give both to the teacher in person. In the same list you can set a new password for a teacher or delete their account. Students' data and grades stay.
+
+- Teachers sign in with **username + password**, see all classes and results, and can change their own password in Баптаулар. They cannot see the Мұғалімдер tab or create accounts.
+- The admin account cannot be deleted from the site.
+- **Admin forgot the password**: run the script again with the same username. It sets a new password.
+- The script always makes the given username an admin. Run it only for accounts that should be admins.
 
 ## 6. First lesson
 
@@ -90,7 +100,8 @@ Then open the site → **Мұғалім кабинеті** and sign in with that
 |---|---|
 | Anyone on the internet (with the public key) | Join a class **if they know its code**; upload, change or delete **only the work their own device uploaded**; read grades **only for that work**. Nothing else: the tables are not readable. |
 | A signed-in user who is not in `teachers` | Nothing. |
-| The teacher | Read and change everything: students, results, grades, classes, settings. |
+| A teacher | Read and change the school's data: students, results, grades, classes, settings. Cannot create or change teacher accounts. |
+| The admin | Everything a teacher can, plus create teacher accounts, reset their passwords and delete them (through `api/teachers.js`, which checks the admin's sign-in on every request). |
 
 The server also enforces the method: once a prediction is locked, a student cannot change it, even by calling the server directly. A student can never change the assessment period or the teacher's comments.
 
@@ -103,4 +114,5 @@ All of this is tested on real Postgres: `tests/unit/supabase-schema.test.ts`, an
 - **Same name on several devices**: a student who joins again with the same name and code (for example on a different school computer) continues as the same student. Each device sees grades only for the work it uploaded.
 - **Deleting a class** removes the code, so nobody can join with it. Students and their results stay.
 - **Backups**: Supabase keeps daily backups on paid plans only. On the free plan, use Деректер → Толық JSON көшірме from time to time.
+- **Shared data**: every teacher can change or delete any class data, including «Барлығын жою». Create accounts only for people you trust with the whole school's results.
 - **Shared computers**: the teacher's sign-in ends when the tab is closed, after 30 minutes without activity, or with «Режимнен шығу». Class data is held only in the page's memory, never in the browser's storage.

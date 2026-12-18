@@ -1,4 +1,4 @@
-import { BarChart3, ClipboardCheck, Cloud, Database, Grid2x2, KeyRound, LayoutDashboard, LogOut, RefreshCw, Settings2, Users } from 'lucide-react';
+import { BarChart3, ClipboardCheck, Cloud, UserCog, Database, Grid2x2, KeyRound, LayoutDashboard, LogOut, RefreshCw, Settings2, Users } from 'lucide-react';
 import { useState } from 'react';
 import { useApp } from '@/app/AppContext';
 import { TEACHER_CLOUD } from '@/cloud/config';
@@ -13,13 +13,14 @@ import { MonitoringTab } from './MonitoringTab';
 import { OverviewTab } from './OverviewTab';
 import { SettingsTab } from './SettingsTab';
 import { StudentsTab } from './StudentsTab';
+import { TeachersTab } from './TeachersTab';
 import { TeacherGate } from './TeacherGate';
 import { LOCALE, tr } from '@/i18n';
 
-type Tab = 'overview' | 'students' | 'matrix' | 'assess' | 'keys' | 'monitoring' | 'data' | 'settings';
+type Tab = 'overview' | 'students' | 'matrix' | 'assess' | 'keys' | 'monitoring' | 'data' | 'settings' | 'teachers';
 
 export function TeacherPage() {
-  const { teacherMode, exitTeacherMode, teacherLoginName } = useApp();
+  const { teacherMode, exitTeacherMode, teacherLoginName, teacherIsAdmin } = useApp();
   const toast = useToast();
   const [refreshing, setRefreshing] = useState(false);
   const [, setTick] = useState(0);
@@ -83,6 +84,7 @@ export function TeacherPage() {
             { id: 'monitoring', label: tr("Мониторинг"), icon: <BarChart3 size={16} /> },
             { id: 'data', label: tr("Деректер"), icon: <Database size={16} /> },
             { id: 'settings', label: tr("Баптаулар"), icon: <Settings2 size={16} /> },
+            ...(cloud && teacherIsAdmin ? [{ id: 'teachers' as const, label: tr("Мұғалімдер"), icon: <UserCog size={16} /> }] : []),
           ]}
         />
       </div>
@@ -98,6 +100,7 @@ export function TeacherPage() {
           {tab === 'monitoring' && <MonitoringTab {...d} />}
           {tab === 'data' && <DataTab {...d} />}
           {tab === 'settings' && <SettingsTab />}
+          {tab === 'teachers' && cloud && teacherIsAdmin && <TeachersTab />}
         </>
       )}
     </div>

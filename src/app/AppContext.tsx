@@ -27,6 +27,8 @@ interface AppState {
   cloudLogin: (login: string, password: string) => Promise<LoginResult>;
   /** Server mode: checks the current password, then sets a new one. */
   changeCloudPassword: (current: string, next: string) => Promise<LoginResult>;
+  /** Server mode: the signed-in teacher may manage teacher accounts. */
+  teacherIsAdmin: boolean;
   /** Server mode: the signed-in teacher's login. */
   teacherLoginName: string;
   profileDialogOpen: boolean;
@@ -51,8 +53,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const students = useLive(() => store.listStudents(), []);
   const [teacherMode, setTeacherMode] = useState(() => (CLOUD ? TEACHER_CLOUD : readSession()));
   const [cloudName, setCloudName] = useState('');
+  const [isAdmin, setIsAdmin] = useState(false);
   useEffect(() => {
-    if (TEACHER_CLOUD) void supabase().auth.getUser().then(({ data }) => setCloudName(emailToLogin(data.user?.email)));
+    if (!TEACHER_CLOUD) return;
+    void supabase().auth.getUser().then(({ data }) => setCloudName(emailToLogin(data.user?.email)));
+    void supabase().rpc('is_admin').then((r) => setIsAdmin(r.data === true));
   }, []);
   const [profileDialogOpen, setProfileDialogOpen] = useState(false);
   const verified = useRef(false);
@@ -211,6 +216,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     cloudLogin,
     changeCloudPassword,
     teacherLoginName: cloudName,
+    teacherIsAdmin: isAdmin,
     profileDialogOpen,
     openProfileDialog: (open = true) => setProfileDialogOpen(open),
   };

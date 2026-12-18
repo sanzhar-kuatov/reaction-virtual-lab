@@ -2,8 +2,10 @@
 -- Run once in Supabase → SQL Editor → New query → paste → Run. Safe to re-run.
 --
 -- Security model
---   • The teacher signs in with Supabase Auth. Only users listed in public.teachers
---     (added by scripts/create-teacher.mjs) can read or change the tables.
+--   • Teachers sign in with Supabase Auth. Only users listed in public.teachers can read or
+--     change the tables; all teachers share the school's data. Nobody can register on the site:
+--     the admin account is created by scripts/create-teacher.mjs, and only the admin adds other
+--     teachers (Мұғалім кабинеті → Мұғалімдер, served by api/teachers.js).
 --   • Students never touch the tables. They join a class with a code and then call
 --     the student_* functions below with their device token. Those functions only
 --     add or change the student's own records and never return other students' data.
@@ -15,6 +17,8 @@ create table if not exists public.teachers (
   user_id uuid primary key references auth.users (id) on delete cascade,
   created_at timestamptz not null default now()
 );
+alter table public.teachers add column if not exists login text;
+alter table public.teachers add column if not exists is_admin boolean not null default false;
 
 create table if not exists public.classes (
   id uuid primary key default gen_random_uuid(),
@@ -81,6 +85,11 @@ create index if not exists device_tokens_student_idx on public.device_tokens (st
 create or replace function public.is_teacher() returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.teachers where user_id = auth.uid());
+$$;
+
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.teachers where user_id = auth.uid() and is_admin);
 $$;
 
 do $$
@@ -228,7 +237,8 @@ begin
     'public.student_save_scenario(uuid, jsonb)',
     'public.student_delete_scenario(uuid, text)',
     'public.student_feedback(uuid)',
-    'public.is_teacher()'
+    'public.is_teacher()',
+    'public.is_admin()'
   ] loop
     execute format('revoke all on function %s from public, anon, authenticated', f);
   end loop;
@@ -240,3 +250,4 @@ grant execute on function public.student_save_scenario(uuid, jsonb) to anon, aut
 grant execute on function public.student_delete_scenario(uuid, text) to anon, authenticated;
 grant execute on function public.student_feedback(uuid) to anon, authenticated;
 grant execute on function public.is_teacher() to authenticated;
+grant execute on function public.is_admin() to authenticated;

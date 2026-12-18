@@ -63,9 +63,9 @@ Opening `dist/index.html` directly from disk (`file://`) is **not** supported. B
 
 ## Server mode (optional)
 
-To run with one teacher login for all devices and automatic upload of students' work, add two environment variables to the host (Vercel → Settings → Environment Variables), then redeploy:
+To run with teacher accounts that work from any device and automatic upload of students' work, add these environment variables to the host (Vercel → Settings → Environment Variables), then redeploy:
 
-- `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_ANON_KEY`
+- `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`: public, built into the site;
+- `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`: server-only, used by `api/teachers.js` so the admin can create teacher accounts. Never give these a `VITE_` prefix.
 
-Full steps, including creating the database and the teacher account: [SUPABASE_SETUP.md](SUPABASE_SETUP.md). Without these variables the site runs in local mode.
+Full steps, including creating the database and the admin account: [SUPABASE_SETUP.md](SUPABASE_SETUP.md). Without these variables the site runs in local mode.

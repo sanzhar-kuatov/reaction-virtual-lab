@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 
-export const TEACHER_LOGIN = 'saltanat';
+export const TEACHER_LOGIN = 'sanzhar';
 export const TEACHER_PW = 'Мұғалім-2026!';
 
 /** Creates the teacher account with the real setup script, as the README instructs. */

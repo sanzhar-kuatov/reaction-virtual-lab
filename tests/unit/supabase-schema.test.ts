@@ -91,6 +91,7 @@ describe('supabase/schema.sql', () => {
       expect(await q(`select * from public.classes`)).toEqual([]);
       await fails(q(`insert into public.classes (name, code) values ('x', 'ABCD12')`), /row-level security/);
       expect((await q<{ t: boolean }>(`select public.is_teacher() t`))[0].t).toBe(false);
+      expect((await q<{ t: boolean }>(`select public.is_admin() t`))[0].t).toBe(false);
     });
   });
 
@@ -142,6 +143,21 @@ describe('supabase/schema.sql', () => {
       expect(f.assessments.map((x) => x.comment)).toEqual(['Жақсы']);
       expect(f.scenarios).toEqual([{ id: 'sc_1', teacherComment: 'Керемет' }]);
       expect(f.showExplanation).toBe(false);
+    });
+  });
+
+  it('only an admin teacher is admin; teachers cannot read or change the teachers list directly', async () => {
+    await as('teacher', async () => {
+      expect((await q<{ t: boolean }>(`select public.is_admin() t`))[0].t).toBe(false);
+      await fails(q(`select * from public.teachers`), /permission denied/);
+      await fails(q(`update public.teachers set is_admin = true`), /permission denied/);
+    });
+    await db.exec(`update public.teachers set is_admin = true where user_id = '${TEACHER}'`);
+    await as('teacher', async () => {
+      expect((await q<{ t: boolean }>(`select public.is_admin() t`))[0].t).toBe(true);
+    });
+    await as('anon', async () => {
+      await fails(q(`select public.is_admin()`), /permission denied/);
     });
   });
 

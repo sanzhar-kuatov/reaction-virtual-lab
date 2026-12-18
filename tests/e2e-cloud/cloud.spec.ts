@@ -11,9 +11,9 @@ async function device(browser: Browser) {
   return { ctx, page: await ctx.newPage() };
 }
 
-async function teacherLogin(page: Page, pw = TEACHER_PW) {
+async function teacherLogin(page: Page, pw = TEACHER_PW, login = TEACHER_LOGIN) {
   await go(page, '/teacher');
-  await page.getByTestId('teacher-login').fill(TEACHER_LOGIN);
+  await page.getByTestId('teacher-login').fill(login);
   await page.getByTestId('teacher-password').fill(pw);
   await page.getByTestId('enter-teacher').click();
 }
@@ -141,6 +141,72 @@ test('офлайн жұмыс кезекте сақталады және инт�
   await expect(t.page.getByRole('main')).toContainText('Диас Нұрлан');
   await expect(t.page.getByRole('main')).toContainText(/Диас Нұрлан[\s\S]*1 зерттеу/);
   await Promise.all([s.ctx.close(), t.ctx.close()]);
+});
+
+test('тек әкімші мұғалім тіркелгісін құрады; мұғалім әкімші бола алмайды', async ({ browser }) => {
+  const a = await device(browser);
+  await teacherLogin(a.page);
+  await a.page.getByRole('tab', { name: 'Мұғалімдер' }).click();
+  await expect(a.page.getByTestId('teacher-list')).toContainText(TEACHER_LOGIN);
+  await expect(a.page.getByTestId('teacher-list')).toContainText('әкімші');
+  await axe(a.page, 'cloud-teachers');
+  // The admin cannot be deleted
+  await expect(a.page.getByRole('button', { name: `«${TEACHER_LOGIN}» тіркелгісін жою` })).toHaveCount(0);
+
+  await a.page.getByTestId('new-teacher-login').fill('Aigul');
+  await a.page.getByTestId('new-teacher-password').fill('qysqa');
+  await a.page.getByTestId('new-teacher-password2').fill('qysqa');
+  await a.page.getByRole('button', { name: 'Тіркелгі құру' }).click();
+  await expect(a.page.getByRole('alert')).toContainText('кемінде 8');
+  await a.page.getByTestId('new-teacher-password').fill('Aigul-2026!');
+  await a.page.getByTestId('new-teacher-password2').fill('Aigul-2026!');
+  await a.page.getByRole('button', { name: 'Тіркелгі құру' }).click();
+  await expect(a.page.getByTestId('teacher-list')).toContainText('aigul');
+  // Same login twice is refused
+  await a.page.getByTestId('new-teacher-login').fill('aigul');
+  await a.page.getByTestId('new-teacher-password').fill('Aigul-2026!');
+  await a.page.getByTestId('new-teacher-password2').fill('Aigul-2026!');
+  await a.page.getByRole('button', { name: 'Тіркелгі құру' }).click();
+  await expect(a.page.getByRole('alert')).toContainText('Мұндай логин бар');
+
+  // The new teacher signs in with username + password, sees the shared data, but cannot manage accounts
+  const b = await device(browser);
+  await teacherLogin(b.page, 'Aigul-2026!', 'aigul');
+  await expect(b.page.getByRole('tab', { name: 'Матрица' })).toBeVisible();
+  await expect(b.page.getByRole('tab', { name: 'Мұғалімдер' })).toHaveCount(0);
+  await b.page.getByRole('tab', { name: 'Оқушылар' }).click();
+  await expect(b.page.getByRole('main')).toContainText('Айгерім Сәрсен');
+  const status = await b.page.evaluate(async () => {
+    const token = JSON.parse(sessionStorage.getItem('reaction-lab.auth') ?? '{}').access_token;
+    const r = await fetch('/api/teachers', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ action: 'create', login: 'hacker', password: 'hacker-2026' }) });
+    return r.status;
+  });
+  expect(status).toBe(403);
+  // Without any sign-in the function refuses too
+  const anon = await b.page.evaluate(async () => (await fetch('/api/teachers', { method: 'POST', body: '{"action":"list"}' })).status);
+  expect(anon).toBe(401);
+  await b.ctx.close();
+
+  // Admin resets the password: the old one stops working
+  await a.page.getByRole('button', { name: 'Құпиясөз' }).nth(1).click();
+  await a.page.getByLabel('Жаңа құпиясөз: aigul').fill('Jana-parol-2026');
+  await a.page.getByRole('button', { name: 'Сақтау' }).click();
+  await expect(a.page.getByText('«aigul» құпиясөзі өзгертілді')).toBeVisible();
+  const c = await device(browser);
+  await teacherLogin(c.page, 'Aigul-2026!', 'aigul');
+  await expect(c.page.getByRole('alert')).toContainText('Логин немесе құпиясөз қате');
+  await teacherLogin(c.page, 'Jana-parol-2026', 'aigul');
+  await expect(c.page.getByRole('tab', { name: 'Матрица' })).toBeVisible();
+  await c.ctx.close();
+
+  // Admin deletes the account: it can no longer sign in
+  await a.page.getByRole('button', { name: '«aigul» тіркелгісін жою' }).click();
+  await a.page.getByRole('dialog').getByRole('button', { name: 'Жою' }).click();
+  await expect(a.page.getByTestId('teacher-list')).not.toContainText('aigul');
+  const d = await device(browser);
+  await teacherLogin(d.page, 'Jana-parol-2026', 'aigul');
+  await expect(d.page.getByRole('alert')).toContainText('Логин немесе құпиясөз қате');
+  await Promise.all([a.ctx.close(), d.ctx.close()]);
 });
 
 test('шыққаннан кейін кабинет жабылады; жаңа бетте қайта кіру керек', async ({ browser }) => {

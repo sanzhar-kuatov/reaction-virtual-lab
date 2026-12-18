@@ -7,7 +7,7 @@ How it maps onto the app:
 - Every read and write already went through the `DataStore` interface (`src/data/DataStore.ts`). Server mode adds two implementations, chosen once at start-up in `src/data/store.ts`:
   - `CloudTeacherStore` (`src/cloud/teacherStore.ts`): the signed-in teacher. It loads the server data into an **in-memory** database and writes each change to the server first.
   - `SyncingLocalStore` (`src/cloud/studentSync.ts`): student devices. Work is stored locally (offline-first) and queued. The queue is sent through the `student_*` Postgres functions, which accept only the student's own records, keep a locked prediction locked, and never return other students' data.
-- Teacher login: Supabase Auth with a single account created by `scripts/create-teacher.mjs`. Row-level security grants table access only to users in `public.teachers`.
+- Teacher login: Supabase Auth, username + password. The admin account is created by `scripts/create-teacher.mjs`. Other teachers are created only by the admin through `api/teachers.js` (a Vercel function holding the secret key server-side). Row-level security grants table access only to users in `public.teachers`, and all teachers share the data.
 - Students: name + class code (`student_join`). Each device gets its own token. No e-mail or password for children.
 
 The original design notes follow. They describe a fuller version, with several teachers and per-student logins, that was not needed.

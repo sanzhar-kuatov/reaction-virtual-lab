@@ -17,7 +17,7 @@ Methodology and content: **Биболатова Салтанат Нуралие�
   - Teacher key, three-period monitoring table, and CSV (Excel, UTF-8 BOM) and JSON export.
   - Multi-file JSON import that merges results from several devices.
   - **Password-protected.** Only the teacher can open the area (see «Two ways to run it» below).
-- **Server mode (optional, Supabase)**: one teacher login that works from any device; students join a class with a code and their work is uploaded automatically, while still working offline. Setup: [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md).
+- **Server mode (optional, Supabase)**: teacher accounts (username + password) that work from any device. Nobody registers on the site: the admin creates the accounts; students join a class with a code and their work is uploaded automatically, while still working offline. Setup: [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md).
 - **Demo mode** (`#/demo`): №2 for a projector. Hall tally, a mandatory presenter prediction, the closed flask, then the open flask, then comparison and the law of conservation of mass. Fullscreen, reset and arrow-key navigation.
 - **Менің сценарийім**: students design their own experiment and submit it. The teacher comments.
 - **Demonstration data**: a fictional class, clearly labelled everywhere, removable in one action. It is never mixed silently into real statistics.
@@ -47,7 +47,7 @@ The first time you run e2e, install the browser: `npx playwright install chromiu
 
 ## Tests
 
-- `tests/unit/` (57 tests):
+- `tests/unit/` (58 tests):
   - engine invariants for every experiment (for example: closed flask Δm = 0; atoms conserved in №4 for all start counts; №9 pH < 7 up to extreme dilution; MnO₂ mass unchanged);
   - matrix rules;
   - rubric levels;
@@ -76,8 +76,9 @@ The first time you run e2e, install the browser: `npx playwright install chromiu
   - offline reload and work;
   - the teacher area cannot be opened without the password: setup validation, locking on exit, a new tab asks again, 5 wrong attempts lock it, the recovery code resets it;
   - switching to Russian and back keeps an unfinished prediction.
-- `tests/e2e-cloud/` (4 tests, `npm run e2e:cloud`): the app built in server mode against `mock-supabase.mjs`, a local stand-in that runs the real `schema.sql` on PGlite and answers the Supabase HTTP calls the app uses. The teacher account is created with the real setup script. The tests cover:
+- `tests/e2e-cloud/` (5 tests, `npm run e2e:cloud`): the app built in server mode against `mock-supabase.mjs`, a local stand-in that runs the real `schema.sql` on PGlite and answers the Supabase HTTP calls the app uses. The teacher account is created with the real setup script. The tests cover:
   - wrong password refused, class and code created;
+  - only the admin creates, resets and deletes teacher accounts (through the real `api/teachers.js`); a teacher gets 403 when calling it, and an anonymous caller gets 401;
   - a student joins and their work reaches the teacher on another device;
   - the grade returns to the student;
   - a student's browser gets «permission denied» from the tables;
@@ -92,7 +93,7 @@ The first time you run e2e, install the browser: `npx playwright install chromiu
 ### Two ways to run it
 
 - **Local mode (default, no setup).** Everything stays in each browser, and the teacher area has a local password (below). Good for a single classroom computer or the festival demo.
-- **Server mode (Supabase).** Turned on by two settings in Vercel. One teacher login works from any device, students join with a class code, and the server enforces who sees what. See [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md). In this mode the local password screen is not used. The teacher's class data is held only in the page's memory, and the session ends when the tab is closed or after 30 minutes idle. Student devices keep their own work locally, upload it, and never receive other students' data.
+- **Server mode (Supabase).** Turned on by two settings in Vercel. Teachers sign in with a username and password from any device (accounts created only by the admin), students join with a class code, and the server enforces who sees what. See [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md). In this mode the local password screen is not used. The teacher's class data is held only in the page's memory, and the session ends when the tab is closed or after 30 minutes idle. Student devices keep their own work locally, upload it, and never receive other students' data.
 
 ### Local mode
 
@@ -128,7 +129,8 @@ src/
   lib/            workflow rules, diagnostics (matrix, monitoring), assessment, import/export, CSV
   sim/            engines/ (pure models), scenes/ (SVG + controls), clock, chart
 supabase/         schema.sql (tables, row-level security, student functions)
-scripts/          create-teacher.mjs (one teacher account), gen-icons.mjs
+api/              teachers.js (Vercel function: admin-only teacher accounts)
+scripts/          create-teacher.mjs (admin account), gen-icons.mjs
 tests/unit, tests/e2e, tests/e2e-cloud
 docs/             simulation assumptions, deployment, Supabase setup, backend notes
 ```
@@ -151,7 +153,7 @@ The Russian translation was produced for this project, not by a professional tra
 
 1. A multi-part prediction (№1, №6, №10, №12) counts as correct for the matrix only if **all** parts are correct. Single parts can be filtered separately.
 2. «Ғылыми түсіндірме» is shown to students after «Негізде». The teacher can switch it off in Баптаулар. The «targeted misconception» text and the full key remain teacher-only.
-3. Local mode: the teacher area is password-protected on each device. Server mode: one teacher login for all devices. Students identify themselves by name and class code, without passwords.
+3. Local mode: the teacher area is password-protected on each device. Server mode: teacher accounts created by the admin, valid on all devices. Students identify themselves by name and class code, without passwords.
 
 ## Acknowledgements
 
